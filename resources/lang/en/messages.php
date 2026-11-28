@@ -65,5 +65,10 @@ return [
    'trusted_device_updated' => 'Trusted device updated successfully.',
    'trusted_device_revoked' => 'Trusted device revoked successfully.',
    'all_trusted_devices_revoked' => 'All trusted devices have been revoked successfully.',
+   'auth_sessions_retrieved' => 'Active sessions retrieved successfully.',
+   'auth_session_revoked' => 'The session has been revoked successfully.',
+   'other_auth_sessions_revoked' => 'All other active sessions have been revoked successfully.',
+
+
 
 ];

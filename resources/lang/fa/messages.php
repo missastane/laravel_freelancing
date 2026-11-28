@@ -65,6 +65,10 @@ return [
   'trusted_device_updated' => 'نام دستگاه مورد اعتماد با موفقیت به‌روزرسانی شد.',
   'trusted_device_revoked' => 'دسترسی دستگاه مورد اعتماد با موفقیت لغو شد.',
   'all_trusted_devices_revoked' => 'دسترسی تمام دستگاه‌های مورد اعتماد با موفقیت لغو شد.',
+  'auth_sessions_retrieved' => 'نشست‌های فعال با موفقیت دریافت شدند.',
+  'auth_session_revoked' => 'نشست موردنظر با موفقیت باطل شد.',
+  'other_auth_sessions_revoked' => 'تمام نشست‌های فعال دیگر با موفقیت باطل شدند.',
+
 
 
 

@@ -54,6 +54,10 @@ return [
     'two_factor_attempts_remaining' => ':remaining تلاش دیگر باقی مانده است.',
     'wrong_current_password' => 'کلمه عبور فعلی نادرست است',
     'trusted_device_not_found' => 'دستگاه مورد اعتماد پیدا نشد یا دیگر فعال نیست.',
+    "auth_session_invalid" => "نشست احراز هویت نامعتبر است.",
+    "auth_session_expired_or_revoked" => "این نشست منقضی یا باطل شده است. لطفاً دوباره وارد حساب کاربری خود شوید.",
+    'auth_session_not_found' => 'نشست موردنظر پیدا نشد یا دیگر فعال نیست.',
 
+    
 
 ];

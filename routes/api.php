@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Admin\Market\PaymentController;
 use App\Http\Controllers\Api\Admin\Market\WalletController;
 use App\Http\Controllers\Api\Admin\Ticket\TicketPriorityController;
 use App\Http\Controllers\Api\Admin\User\ArbitrationRequestController;
+use App\Http\Controllers\API\Auth\AuthSessionController;
 use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\Customer\CommentController as CustomerCommentController;
 use App\Http\Controllers\API\Admin\Content\PostCategoryController;
@@ -500,6 +501,13 @@ Route::
                     Route::patch('/update/{device}', 'update')->name('auth.trusted-devices.update');
                     Route::delete('/delete/{device}', 'destroy')->name('auth.trusted-devices.destroy');
                 });
+
+            // Authentication Sessions
+            Route::prefix('/sessions')->controller(AuthSessionController::class)->group(function () {
+                Route::get('/', 'index');
+                Route::delete('/others', 'destroyOthers');
+                Route::delete('/{session}', 'destroy');
+            });
 
         });
         Route::post('/email/verification-notification', [EmailVerificationController::class, 'resendVerificationEmail'])->middleware('throttle:6,1');

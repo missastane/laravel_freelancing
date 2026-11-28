@@ -55,6 +55,10 @@ return [
     'two_factor_attempts_remaining' => ':remaining attempts remaining.',
     'wrong_current_password' => 'The current password you entered is incorrect.',
     'trusted_device_not_found' => 'Trusted device not found or is no longer active.',
+    "auth_session_invalid" => "The authentication session is invalid.",
+    "auth_session_expired_or_revoked" => "This session has expired or been revoked. Please log in again.",
+    'auth_session_not_found' => 'The requested session was not found or is no longer active.',
 
+    
 
 ];

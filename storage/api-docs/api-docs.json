@@ -5632,6 +5632,213 @@
                 ]
             }
         },
+        "/api/auth/sessions": {
+            "get": {
+                "tags": [
+                    "Authentication",
+                    "Authentication Sessions"
+                ],
+                "summary": "Retrieve list of active authentication sessions",
+                "description": "Retrieve a paginated list of the authenticated user's active authentication sessions. Only sessions that have not been revoked and whose expiration time has not passed are included. The current session is identified by the is_current property.",
+                "operationId": "ea115c84d22235db9dfd32adebc63ed7",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of sessions per page (default: 10, maximum: 50)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "default": 10,
+                            "maximum": 50,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A paginated list of active authentication sessions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/AuthSession"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/sessions/{session}": {
+            "delete": {
+                "tags": [
+                    "Authentication",
+                    "Authentication Sessions"
+                ],
+                "summary": "Revoke an authentication session",
+                "description": "Revoke a specific active authentication session belonging to the authenticated user. All active refresh tokens associated with the selected session are also revoked. The current session can also be revoked; in that case, the current user will lose access to protected endpoints after this request completes.",
+                "operationId": "3692a0ca6c9c34341b062ee86072635c",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "session",
+                        "in": "path",
+                        "description": "ID of the authentication session to revoke",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 70
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The authentication session was successfully revoked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested session was not found, does not belong to the authenticated user, or is no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/sessions/others": {
+            "delete": {
+                "tags": [
+                    "Authentication",
+                    "Authentication Sessions"
+                ],
+                "summary": "Revoke all other active authentication sessions",
+                "description": "Revoke all active authentication sessions belonging to the authenticated user, except the current session. All active refresh tokens associated with the revoked sessions are also revoked. The current session remains active.",
+                "operationId": "04a60f02167cb3e1e9300d42c846d644",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "All other active sessions were successfully revoked",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "revoked_count": {
+                                                            "description": "Number of sessions revoked",
+                                                            "type": "integer",
+                                                            "example": 3
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/email/verification-notification": {
             "post": {
                 "tags": [
@@ -8742,6 +8949,53 @@
                     }
                 ]
             },
+            "AuthSession": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 70
+                    },
+                    "client_type": {
+                        "type": "string",
+                        "example": "web",
+                        "enum": [
+                            "web",
+                            "mobile"
+                        ]
+                    },
+                    "user_agent": {
+                        "type": "string",
+                        "example": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+                        "nullable": true
+                    },
+                    "ip_address": {
+                        "type": "string",
+                        "example": "192.168.1.10",
+                        "nullable": true
+                    },
+                    "is_current": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-28T20:35:14+03:30",
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-28T20:35:14+03:30"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-28T10:00:00+03:30"
+                    }
+                },
+                "type": "object"
+            },
             "PermissionSchema": {
                 "properties": {
                     "id": {
@@ -9167,6 +9421,10 @@
         {
             "name": "Authentication",
             "description": "Authentication"
+        },
+        {
+            "name": "Authentication Sessions",
+            "description": "Authentication Sessions"
         },
         {
             "name": "Trusted Devices",
