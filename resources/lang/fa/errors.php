@@ -53,5 +53,7 @@ return [
     'two_factor_not_enabled' => 'احراز هویت دومرحله‌ای برای این حساب فعال نیست.',
     'two_factor_attempts_remaining' => ':remaining تلاش دیگر باقی مانده است.',
     'wrong_current_password' => 'کلمه عبور فعلی نادرست است',
+    'trusted_device_not_found' => 'دستگاه مورد اعتماد پیدا نشد یا دیگر فعال نیست.',
+
 
 ];

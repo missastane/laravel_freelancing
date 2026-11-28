@@ -56,6 +56,7 @@ use App\Http\Controllers\Api\Customer\UserPortfolioController;
 use App\Http\Controllers\Api\Customer\WithdrawalRequestController as CustomerWithdrawalRequestController;
 use App\Http\Controllers\Api\Admin\Market\WithdrawalController;
 use App\Http\Controllers\Api\FileController;
+use App\Http\Controllers\Api\Auth\TrustedDeviceController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -472,9 +473,10 @@ Route::
         Route::post('/register', [AuthController::class, 'register'])->name('register');
         Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
         Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('csrf.refresh'); // use post method to more safety
-        Route::post('/two-factor/verify-login',
-                [AuthController::class, 'verifyTwoFactorLogin']
-            )->middleware('throttle:two-factor-login')
+        Route::post(
+            '/two-factor/verify-login',
+            [AuthController::class, 'verifyTwoFactorLogin']
+        )->middleware('throttle:two-factor-login')
             ->name('auth.two-factor.verify-login');
         Route::middleware(['auth:api'])->group(function () {
             Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -488,7 +490,17 @@ Route::
                     Route::post('/confirm', 'confirmSetup');
                     Route::post('/disable', 'disable');
                 });
-            
+
+            Route::prefix('/trusted-devices')
+                ->controller(TrustedDeviceController::class)
+                ->group(function () {
+                    Route::get('/', 'index')->name('auth.trusted-devices.index');
+                    Route::delete('/delete-all', 'destroyAll')->name('auth.trusted-devices.destroy-all');
+                    Route::get('/show/{device}', 'show')->name('auth.trusted-devices.show');
+                    Route::patch('/update/{device}', 'update')->name('auth.trusted-devices.update');
+                    Route::delete('/delete/{device}', 'destroy')->name('auth.trusted-devices.destroy');
+                });
+
         });
         Route::post('/email/verification-notification', [EmailVerificationController::class, 'resendVerificationEmail'])->middleware('throttle:6,1');
         Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verifyEmail'])->middleware('signed', 'throttle:6,1')->name('verification.verify');

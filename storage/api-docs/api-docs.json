@@ -996,6 +996,9 @@
                 "operationId": "listSkills",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "Page number",
@@ -1091,6 +1094,9 @@
                 "operationId": "showSkill",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "skill",
                         "in": "path",
                         "description": "ID of the skill to retrieve",
@@ -1170,6 +1176,11 @@
                 "summary": "Create new Skill",
                 "description": "This method creates a new `Skill` and stores it.",
                 "operationId": "storeSkill",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1260,6 +1271,9 @@
                 "description": "This method updates a `Skill` and saves it.",
                 "operationId": "updateSkill",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "skill",
                         "in": "path",
@@ -1371,6 +1385,9 @@
                 "description": "This endpoint allows the user to `delete an existing Skill`.",
                 "operationId": "deleteSkill",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "skill",
                         "in": "path",
@@ -2706,6 +2723,9 @@
                 "operationId": "b42c6b915ecb76786bd00bc8ea3766b0",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "per_page",
                         "in": "query",
                         "description": "Number of items per page",
@@ -2791,6 +2811,9 @@
                 "description": "Returns the `Admin` details and provides data for viewing or editing.",
                 "operationId": "getAdminDetails",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "admin",
                         "in": "path",
@@ -2882,6 +2905,11 @@
                 "summary": "Get necessary options for admin forms",
                 "description": "This endpoint returns all `Roles` and `Permissions` and `Departments`  to be used for admin forms.",
                 "operationId": "46eb642efe24e3dcc95668a18ca72f4a",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "Successfully fetched Permissions and Roles and Departments for admin forms",
@@ -2961,6 +2989,11 @@
                 "summary": "Create new Admin",
                 "description": "Creates and stores a new `Admin`.",
                 "operationId": "aa2f388245dfaacb839458817eac761b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -3051,6 +3084,9 @@
                 "description": "This endpoint `toggles the activation of a Admin` (active/inactive)",
                 "operationId": "updateAdminActivation",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "admin",
                         "in": "path",
@@ -3152,6 +3188,9 @@
                 "description": "Updates an existing `Admin` and returns the updated details.",
                 "operationId": "49a815c5b71dc5c654f15c7980d9bd94",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "admin",
                         "in": "path",
@@ -3274,6 +3313,9 @@
                 "operationId": "deleteAdmin",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "admin",
                         "in": "path",
                         "description": "The ID of the Admin to be deleted",
@@ -3366,6 +3408,9 @@
                 "description": "This endpoint assigns new roles to an admin user.",
                 "operationId": "rolesStore",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "admin",
                         "in": "path",
@@ -3488,6 +3533,9 @@
                 "operationId": "permissionsStore",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "admin",
                         "in": "path",
                         "description": "Admin user ID",
@@ -3608,6 +3656,9 @@
                 "description": "This endpoint assigns new Departments to an admin user to manage it.",
                 "operationId": "departmentsStore",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "admin",
                         "in": "path",
@@ -3730,6 +3781,9 @@
                 "operationId": "listPermissions",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "page",
                         "in": "query",
                         "description": "Page number for pagination",
@@ -3827,6 +3881,9 @@
                 "operationId": "showPermission",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "permission",
                         "in": "path",
                         "description": "ID of the permission to retrieve",
@@ -3909,6 +3966,11 @@
                 "summary": "Create a new permission",
                 "description": "Store a new permission with the given name and assign the 'api' guard.",
                 "operationId": "storePermission",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4002,6 +4064,9 @@
                 "description": "Update the name of an existing permission by its ID.",
                 "operationId": "updatePermission",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "permission",
                         "in": "path",
@@ -4113,6 +4178,9 @@
                 "description": "Replace all roles associated with the given permission by the provided list of role IDs.",
                 "operationId": "syncPermissionToRoles",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "permission",
                         "in": "path",
@@ -4237,6 +4305,9 @@
                 "operationId": "deletePermission",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "permission",
                         "in": "path",
                         "description": "ID of the permission to delete",
@@ -4319,6 +4390,9 @@
                 "description": "Returns a list of roles with pagination (15 per page).",
                 "operationId": "getRolesList",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -4417,6 +4491,9 @@
                 "operationId": "showRole",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "role",
                         "in": "path",
                         "description": "Role ID",
@@ -4496,6 +4573,11 @@
                 "summary": "Create a new role",
                 "description": "Creates a new role with a name and assigns it to the 'api' guard.",
                 "operationId": "storeRole",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -4586,6 +4668,9 @@
                 "description": "Updates the name of an existing role. Only the name is updatable.",
                 "operationId": "updateRole",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "role",
                         "in": "path",
@@ -4698,6 +4783,9 @@
                 "operationId": "syncPermissionsToRole",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "role",
                         "in": "path",
                         "description": "The ID of the role",
@@ -4808,6 +4896,9 @@
                 "description": "Deletes a role and detaches all associated users and permissions. The admin role cannot be deleted.",
                 "operationId": "deleteRole",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "role",
                         "in": "path",
@@ -4945,7 +5036,7 @@
                     "Authentication"
                 ],
                 "summary": "User Login",
-                "description": "Authenticate a user. If two-factor authentication is disabled, an authentication session is created and tokens are issued. If two-factor authentication is enabled, a temporary login challenge is returned without creating an authentication session or issuing tokens. Web clients receive the access token in JSON and refresh/CSRF tokens through cookies after successful authentication. Mobile clients receive both access and refresh tokens in JSON after successful authentication.",
+                "description": "Authenticate a user. If two-factor authentication is disabled, or if the user provides a valid trusted device credential, an authentication session is created and tokens are issued. If two-factor authentication is enabled and no valid trusted device credential is provided, a temporary login challenge is returned without creating an authentication session or issuing tokens. Web clients provide the trusted device credential through an HttpOnly cookie named 'trusted_device'. Mobile clients provide it through the request body. After successful authentication, web clients receive the access token in JSON and refresh/CSRF tokens through cookies. Mobile clients receive both access and refresh tokens in JSON.",
                 "operationId": "be2e78e5f93182d4403f839cc516d312",
                 "parameters": [
                     {
@@ -4987,6 +5078,13 @@
                                         "type": "boolean",
                                         "example": true,
                                         "default": false
+                                    },
+                                    "trusted_device_token": {
+                                        "description": "Trusted device credential. Required in the request body only for mobile clients when using a previously trusted device. Web clients send this credential through the HttpOnly 'trusted_device' cookie.",
+                                        "type": "string",
+                                        "example": "a1b2c3d4...",
+                                        "nullable": true,
+                                        "maxLength": 128
                                     }
                                 },
                                 "type": "object"
@@ -5112,7 +5210,7 @@
                     "Authentication"
                 ],
                 "summary": "Verify Two-Factor Login",
-                "description": "Complete the login process by verifying a TOTP or recovery code using the login challenge token received during the initial login request.",
+                "description": "Complete the login process by verifying a TOTP or recovery code using the login challenge token received during the initial login request. Optionally, the user can mark the current device as trusted for future logins. A custom device name can also be provided, but it is optional.",
                 "operationId": "b656685c00b28f23782910b2cb732ab6",
                 "parameters": [
                     {
@@ -5138,6 +5236,19 @@
                                         "description": "A 6-digit TOTP code or a 10-character recovery code.",
                                         "type": "string",
                                         "example": "123456"
+                                    },
+                                    "trust_device": {
+                                        "description": "Whether to trust the current device for future logins. If omitted, defaults to false.",
+                                        "type": "boolean",
+                                        "example": true,
+                                        "default": false
+                                    },
+                                    "device_name": {
+                                        "description": "Optional user-defined name for the trusted device. Only used when trust_device is true. If omitted or null, the device is stored without a custom name.",
+                                        "type": "string",
+                                        "example": "My Personal Laptop",
+                                        "nullable": true,
+                                        "maxLength": 100
                                     }
                                 },
                                 "type": "object"
@@ -5171,6 +5282,7 @@
                                                     "example": "bearer"
                                                 },
                                                 "expires_in": {
+                                                    "description": "Access token lifetime in seconds.",
                                                     "type": "integer",
                                                     "example": 3600
                                                 },
@@ -5232,6 +5344,16 @@
                                             "$ref": "#/components/schemas/ValidationErrorResponse"
                                         }
                                     ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many login verification attempts. Please try again later.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
                                 }
                             }
                         }
@@ -5888,6 +6010,407 @@
                         }
                     }
                 }
+            }
+        },
+        "/api/auth/trusted-devices": {
+            "get": {
+                "tags": [
+                    "Authentication",
+                    "Trusted Devices"
+                ],
+                "summary": "Retrieve list of trusted devices",
+                "description": "Retrieve a paginated list of the authenticated user's active trusted devices. Only devices that have not been revoked and whose trust period has not expired are included.",
+                "operationId": "bee3b0b1896a4477ec84153bd64cd0bc",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of devices per page (default: 10)",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "default": 10,
+                            "maximum": 50,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A paginated list of active trusted devices",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/TrustedDevice"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. The access token is missing, invalid, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid pagination parameters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/trusted-devices/show/{device}": {
+            "get": {
+                "tags": [
+                    "Authentication",
+                    "Trusted Devices"
+                ],
+                "summary": "Retrieve a trusted device",
+                "description": "Retrieve details of a specific active trusted device belonging to the authenticated user. Revoked or expired devices cannot be retrieved.",
+                "operationId": "8f433b4b5a75e645f826e8ac124f948d",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "device",
+                        "in": "path",
+                        "description": "ID of the trusted device",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 12,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trusted device retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TrustedDevice"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. The access token is missing, invalid, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Trusted device not found or is no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/trusted-devices/update/{device}": {
+            "patch": {
+                "tags": [
+                    "Authentication",
+                    "Trusted Devices"
+                ],
+                "summary": "Update trusted device name",
+                "description": "Update the custom name of an active trusted device belonging to the authenticated user. The device name can be set to null to remove the custom name.",
+                "operationId": "f520e354d4b64edcd58a9c51354adcdb",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "device",
+                        "in": "path",
+                        "description": "ID of the trusted device",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 12,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "device_name"
+                                ],
+                                "properties": {
+                                    "device_name": {
+                                        "type": "string",
+                                        "example": "My Personal Laptop",
+                                        "nullable": true,
+                                        "maxLength": 100
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Trusted device name updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/TrustedDevice"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. The access token is missing, invalid, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Trusted device not found or is no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation failed. The device name must be a string with a maximum length of 100 characters or null.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/trusted-devices/delete/{device}": {
+            "delete": {
+                "tags": [
+                    "Authentication",
+                    "Trusted Devices"
+                ],
+                "summary": "Revoke a trusted device",
+                "description": "Revoke trust for a specific active device belonging to the authenticated user. The trusted device record is retained, but its trusted status is revoked. This operation does not revoke the associated authentication session.",
+                "operationId": "92c0cd343ec8bf3b164d5060b83323af",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "device",
+                        "in": "path",
+                        "description": "ID of the trusted device to revoke",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 12,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trusted device revoked successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. The access token is missing, invalid, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Trusted device not found or is no longer active.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/trusted-devices/delete-all": {
+            "delete": {
+                "tags": [
+                    "Authentication",
+                    "Trusted Devices"
+                ],
+                "summary": "Revoke all trusted devices",
+                "description": "Revoke trust for all active devices belonging to the authenticated user. Device records are retained, but their trusted status is revoked. This operation does not revoke authentication sessions.",
+                "operationId": "5d8ef021a3f19eae835eaf0174e38851",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "All active trusted devices revoked successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "revoked_count": {
+                                                            "description": "Number of trusted devices revoked",
+                                                            "type": "integer",
+                                                            "example": 3
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. The access token is missing, invalid, or expired.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
             }
         },
         "/api/auth/two-factor/setup": {
@@ -8369,6 +8892,46 @@
                 },
                 "type": "object"
             },
+            "TrustedDevice": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "example": "My Windows Laptop",
+                        "nullable": true
+                    },
+                    "user_agent": {
+                        "type": "string",
+                        "example": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/136.0.0.0",
+                        "nullable": true
+                    },
+                    "ip_address": {
+                        "type": "string",
+                        "example": "192.168.1.10",
+                        "nullable": true
+                    },
+                    "last_used_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-28T10:30:00.000000Z",
+                        "nullable": true
+                    },
+                    "expires_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-12T10:30:00.000000Z"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-11-28T10:30:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
             "User": {
                 "title": "User",
                 "description": "User details schema",
@@ -8604,6 +9167,10 @@
         {
             "name": "Authentication",
             "description": "Authentication"
+        },
+        {
+            "name": "Trusted Devices",
+            "description": "Trusted Devices"
         },
         {
             "name": "Customer-Profile",

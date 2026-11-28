@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Rules\SafeTitleRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class TwoFactorLoginRequest extends FormRequest
@@ -24,6 +25,17 @@ class TwoFactorLoginRequest extends FormRequest
                 'required',
                 'string',
                 'regex:/^(?:\d{6}|[A-Fa-f0-9]{10})$/',
+            ],
+            'trust_device' => [
+                'sometimes',
+                'boolean',
+            ],
+            'device_name' => [
+                'sometimes',
+                'nullable',
+                'string',
+                'max:100',
+                new SafeTitleRule(),
             ],
         ];
     }

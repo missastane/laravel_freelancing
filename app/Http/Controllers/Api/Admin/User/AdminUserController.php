@@ -30,6 +30,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'per_page',
                 in: 'query',
@@ -100,6 +101,7 @@ class AdminUserController extends Controller
         tags: ["Admin", "Admin/Form"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -162,6 +164,9 @@ class AdminUserController extends Controller
         description: "This endpoint returns all `Roles` and `Permissions` and `Departments`  to be used for admin forms.",
         tags: ["Admin", "Admin/Form"],
         security: [["bearerAuth" => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+        ],
         responses: [
             new OA\Response(
                 response: 200,
@@ -227,6 +232,9 @@ class AdminUserController extends Controller
         description: "Creates and stores a new `Admin`.",
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\MediaType(
@@ -296,6 +304,7 @@ class AdminUserController extends Controller
         security: [["bearerAuth" => []]],
         tags: ["Admin"],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -371,6 +380,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -459,6 +469,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -524,6 +535,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -611,6 +623,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",
@@ -698,6 +711,7 @@ class AdminUserController extends Controller
         tags: ["Admin"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: "admin",
                 in: "path",

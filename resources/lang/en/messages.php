@@ -60,5 +60,10 @@ return [
    'two_factor_enabled' => 'Two-factor authentication has been enabled successfully.',
    'two_factor_disabled' => 'Two-factor authentication has been disabled successfully.',
    'two_factor_required' => 'Two-factor authentication is required.',
+   'trusted_devices_retrieved' => 'Trusted devices retrieved successfully.',
+   'trusted_device_retrieved' => 'Trusted device retrieved successfully.',
+   'trusted_device_updated' => 'Trusted device updated successfully.',
+   'trusted_device_revoked' => 'Trusted device revoked successfully.',
+   'all_trusted_devices_revoked' => 'All trusted devices have been revoked successfully.',
 
 ];

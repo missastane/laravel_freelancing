@@ -191,6 +191,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne(UserTwoFactorAuth::class);
     }
 
+    public function trustedDevices(): HasMany
+    {
+        return $this->hasMany(TrustedDevice::class);
+    }
+
     public function twoFactorRecoveryCodes(): HasMany
     {
         return $this->hasMany(TwoFactorRecoveryCode::class);

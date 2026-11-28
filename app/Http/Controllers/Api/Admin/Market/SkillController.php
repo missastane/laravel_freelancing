@@ -26,6 +26,7 @@ class SkillController extends Controller
         tags: ['Skill'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'page',
                 in: 'query',
@@ -98,6 +99,7 @@ class SkillController extends Controller
         tags: ['Skill', 'Skill/Form'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'skill',
                 in: 'path',
@@ -159,6 +161,9 @@ class SkillController extends Controller
         operationId: 'storeSkill',
         tags: ['Skill'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -233,6 +238,7 @@ class SkillController extends Controller
         tags: ['Skill'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'skill',
                 in: 'path',
@@ -322,6 +328,7 @@ class SkillController extends Controller
         tags: ['Skill'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'skill',
                 in: 'path',

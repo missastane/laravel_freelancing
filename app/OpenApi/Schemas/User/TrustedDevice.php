@@ -1,0 +1,57 @@
+<?php
+
+namespace App\OpenApi\Schemas\User;
+
+use OpenApi\Attributes as OA;
+
+#[OA\Schema(
+    schema: "TrustedDevice",
+    type: "object",
+    properties: [
+        new OA\Property(
+            property: "id",
+            type: "integer",
+            example: 12
+        ),
+        new OA\Property(
+            property: "device_name",
+            type: "string",
+            nullable: true,
+            example: "My Windows Laptop"
+        ),
+        new OA\Property(
+            property: "user_agent",
+            type: "string",
+            nullable: true,
+            example: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/136.0.0.0"
+        ),
+        new OA\Property(
+            property: "ip_address",
+            type: "string",
+            nullable: true,
+            example: "192.168.1.10"
+        ),
+        new OA\Property(
+            property: "last_used_at",
+            type: "string",
+            format: "date-time",
+            nullable: true,
+            example: "2026-11-28T10:30:00.000000Z"
+        ),
+        new OA\Property(
+            property: "expires_at",
+            type: "string",
+            format: "date-time",
+            example: "2026-12-12T10:30:00.000000Z"
+        ),
+        new OA\Property(
+            property: "created_at",
+            type: "string",
+            format: "date-time",
+            example: "2026-11-28T10:30:00.000000Z"
+        ),
+    ]
+)]
+class TrustedDevice
+{
+}

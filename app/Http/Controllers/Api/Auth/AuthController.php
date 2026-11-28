@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api\Auth;
+use App\Http\Services\Auth\TrustedDeviceService;
 use OpenApi\Attributes as OA;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AuthRequest;
@@ -107,7 +108,7 @@ class AuthController extends Controller
     #[OA\Post(
         path: "/api/auth/login",
         summary: "User Login",
-        description: "Authenticate a user. If two-factor authentication is disabled, an authentication session is created and tokens are issued. If two-factor authentication is enabled, a temporary login challenge is returned without creating an authentication session or issuing tokens. Web clients receive the access token in JSON and refresh/CSRF tokens through cookies after successful authentication. Mobile clients receive both access and refresh tokens in JSON after successful authentication.",
+        description: "Authenticate a user. If two-factor authentication is disabled, or if the user provides a valid trusted device credential, an authentication session is created and tokens are issued. If two-factor authentication is enabled and no valid trusted device credential is provided, a temporary login challenge is returned without creating an authentication session or issuing tokens. Web clients provide the trusted device credential through an HttpOnly cookie named 'trusted_device'. Mobile clients provide it through the request body. After successful authentication, web clients receive the access token in JSON and refresh/CSRF tokens through cookies. Mobile clients receive both access and refresh tokens in JSON.",
         tags: ["Authentication"],
         parameters: [
             new OA\Parameter(ref: "#/components/parameters/XLocale"),
@@ -143,6 +144,14 @@ class AuthController extends Controller
                         default: false,
                         description: "Whether to create a persistent authentication session.",
                         example: true
+                    ),
+                    new OA\Property(
+                        property: "trusted_device_token",
+                        type: "string",
+                        nullable: true,
+                        maxLength: 128,
+                        description: "Trusted device credential. Required in the request body only for mobile clients when using a previously trusted device. Web clients send this credential through the HttpOnly 'trusted_device' cookie.",
+                        example: "a1b2c3d4..."
                     ),
                 ]
             )
@@ -266,6 +275,9 @@ class AuthController extends Controller
             $data['client_type'] = $data['client_type'] ?? 'web';
             $data['ip_address'] = $request->ip();
             $data['user_agent'] = $request->userAgent();
+            $data['trusted_device_token'] = $data['client_type'] === 'mobile'
+                ? ($data['trusted_device_token'] ?? null)
+                : $request->cookie('trusted_device');
 
             $result = $this->userService->loginUser($data);
 
@@ -350,7 +362,7 @@ class AuthController extends Controller
     #[OA\Post(
         path: '/api/auth/two-factor/verify-login',
         summary: 'Verify Two-Factor Login',
-        description: 'Complete the login process by verifying a TOTP or recovery code using the login challenge token received during the initial login request.',
+        description: 'Complete the login process by verifying a TOTP or recovery code using the login challenge token received during the initial login request. Optionally, the user can mark the current device as trusted for future logins. A custom device name can also be provided, but it is optional.',
         tags: ['Authentication'],
         parameters: [
             new OA\Parameter(ref: '#/components/parameters/XLocale'),
@@ -371,6 +383,21 @@ class AuthController extends Controller
                         type: 'string',
                         example: '123456',
                         description: 'A 6-digit TOTP code or a 10-character recovery code.'
+                    ),
+                    new OA\Property(
+                        property: 'trust_device',
+                        type: 'boolean',
+                        default: false,
+                        description: 'Whether to trust the current device for future logins. If omitted, defaults to false.',
+                        example: true
+                    ),
+                    new OA\Property(
+                        property: 'device_name',
+                        type: 'string',
+                        nullable: true,
+                        maxLength: 100,
+                        description: 'Optional user-defined name for the trusted device. Only used when trust_device is true. If omitted or null, the device is stored without a custom name.',
+                        example: 'My Personal Laptop'
                     ),
                 ]
             )
@@ -408,6 +435,7 @@ class AuthController extends Controller
                                 new OA\Property(
                                     property: 'expires_in',
                                     type: 'integer',
+                                    description: 'Access token lifetime in seconds.',
                                     example: 3600
                                 ),
                                 new OA\Property(
@@ -453,6 +481,13 @@ class AuthController extends Controller
                     ]
                 )
             ),
+            new OA\Response(
+                response: 429,
+                description: 'Too many login verification attempts. Please try again later.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
         ]
     )]
     public function verifyTwoFactorLogin(TwoFactorLoginRequest $request)
@@ -460,7 +495,11 @@ class AuthController extends Controller
         try {
             $result = $this->userService->completeTwoFactorLogin(
                 $request->validated()['challenge_token'],
-                $request->validated()['code']
+                $request->validated()['code'],
+                $request->boolean('trust_device'),
+                $request->userAgent(),
+                $request->ip(),
+                $request->validated()['device_name'] ?? null
             );
 
             if (!$result['status']) {
@@ -475,10 +514,12 @@ class AuthController extends Controller
             // Retrieve internal metadata.
             $clientType = $responseData['client_type'];
             $rememberMe = (bool) $responseData['remember_me'];
+            $trustedDeviceToken = $responseData['trusted_device_token'] ?? null;
 
             unset(
                 $responseData['client_type'],
-                $responseData['remember_me']
+                $responseData['remember_me'],
+                $responseData['trusted_device_token']
             );
 
             // Mobile clients receive the refresh token in JSON.
@@ -529,6 +570,22 @@ class AuthController extends Controller
                 false,
                 config('session.same_site', 'lax')
             );
+
+            if ($trustedDeviceToken) {
+                $trustedDeviceCookie = cookie(
+                    'trusted_device',
+                    $trustedDeviceToken,
+                    TrustedDeviceService::TRUST_DURATION_DAYS * 24 * 60,
+                    '/',
+                    null,
+                    (bool) config('session.secure'),
+                    true,
+                    false,
+                    config('session.same_site', 'lax')
+                );
+
+                $response = $response->withCookie($trustedDeviceCookie);
+            }
 
             return $response
                 ->withCookie($refreshCookie)

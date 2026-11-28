@@ -9,7 +9,6 @@ use App\Http\Services\Role\RoleService;
 use App\Models\User\Role;
 use App\Traits\ApiResponseTrait;
 use Exception;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
@@ -28,6 +27,7 @@ class RoleController extends Controller
         tags: ["Role"],
         security: [["bearerAuth" => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'page',
                 in: 'query',
@@ -98,6 +98,7 @@ class RoleController extends Controller
         tags: ['Role', 'Role/Form'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'role',
                 in: 'path',
@@ -161,6 +162,9 @@ class RoleController extends Controller
         operationId: 'storeRole',
         tags: ['Role'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -233,6 +237,7 @@ class RoleController extends Controller
         tags: ['Role'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'role',
                 in: 'path',
@@ -321,6 +326,7 @@ class RoleController extends Controller
         tags: ['Role'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'role',
                 in: 'path',
@@ -412,6 +418,7 @@ class RoleController extends Controller
         tags: ['Role'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'role',
                 in: 'path',

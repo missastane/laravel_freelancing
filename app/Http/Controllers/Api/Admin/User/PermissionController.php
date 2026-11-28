@@ -25,6 +25,7 @@ class PermissionController extends Controller
         tags: ['Permission'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'page',
                 in: 'query',
@@ -99,6 +100,7 @@ class PermissionController extends Controller
         tags: ['Permission', 'Permission/Form'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'permission',
                 in: 'path',
@@ -165,6 +167,9 @@ class PermissionController extends Controller
         operationId: 'storePermission',
         tags: ['Permission'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
@@ -241,6 +246,7 @@ class PermissionController extends Controller
         tags: ['Permission'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'permission',
                 in: 'path',
@@ -329,6 +335,7 @@ class PermissionController extends Controller
         tags: ['Permission'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'permission',
                 in: 'path',
@@ -430,6 +437,7 @@ class PermissionController extends Controller
         tags: ['Permission'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
             new OA\Parameter(
                 name: 'permission',
                 in: 'path',

@@ -45,6 +45,7 @@ class AuthRequest extends FormRequest
                 'password' => 'required',
                 'client_type' => 'sometimes|required|in:web,mobile',
                 'remember_me' => 'sometimes|boolean',
+                'trusted_device_token' => 'sometimes|nullable|string|max:128',
             ];
         } elseif ($route == 'profile.update.password') {
             return [

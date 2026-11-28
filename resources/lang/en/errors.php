@@ -54,6 +54,7 @@ return [
     'two_factor_not_enabled' => 'Two-factor authentication is not enabled for this account.',
     'two_factor_attempts_remaining' => ':remaining attempts remaining.',
     'wrong_current_password' => 'The current password you entered is incorrect.',
+    'trusted_device_not_found' => 'Trusted device not found or is no longer active.',
 
 
 ];

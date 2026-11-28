@@ -4,6 +4,7 @@ namespace App\Http\Services\User;
 
 use App\Events\TwoFactorLoginAttemptsExceeded;
 use App\Http\Services\Auth\RefreshTokenService;
+use App\Http\Services\Auth\TrustedDeviceService;
 use App\Jobs\ResetPasswordJob;
 use App\Jobs\SendEmailChangeVerification;
 use App\Jobs\SendVerificationEmail;
@@ -33,7 +34,8 @@ class UserService
         protected RoleRepositoryInterface $roleRepository,
         protected RefreshTokenService $refreshTokenService,
         protected LoginChallengeService $loginChallengeService,
-        protected TwoFactorService $twoFactorService
+        protected TwoFactorService $twoFactorService,
+        protected TrustedDeviceService $trustedDeviceService
     ) {
     }
 
@@ -91,26 +93,36 @@ class UserService
             ];
         }
 
-        // Require two-factor authentication before creating a session.
+        // Check whether two-factor authentication is enabled.
         if ($user->twoFactorAuth?->isEnabled()) {
-            $challengeToken = $this->loginChallengeService->create(
-                user: $user,
-                clientType: $clientType,
-                rememberMe: $rememberMe,
-                ipAddress: $data['ip_address'] ?? null,
-                userAgent: $data['user_agent'] ?? null
+
+            // Check whether the current device is trusted.
+            $trustedDevice = $this->trustedDeviceService->validate(
+                $user,
+                $data['trusted_device_token'] ?? ''
             );
 
-            return [
-                'status' => true,
-                'message' => __('messages.two_factor_required'),
-                'data' => [
-                    'requires_two_factor' => true,
-                    'challenge_token' => $challengeToken,
-                    'expires_in' => 300,
-                ],
-                'code' => 200,
-            ];
+            // Require two-factor authentication if the device is not trusted.
+            if (!$trustedDevice) {
+                $challengeToken = $this->loginChallengeService->create(
+                    user: $user,
+                    clientType: $clientType,
+                    rememberMe: $rememberMe,
+                    ipAddress: $data['ip_address'] ?? null,
+                    userAgent: $data['user_agent'] ?? null
+                );
+
+                return [
+                    'status' => true,
+                    'message' => __('messages.two_factor_required'),
+                    'data' => [
+                        'requires_two_factor' => true,
+                        'challenge_token' => $challengeToken,
+                        'expires_in' => 300,
+                    ],
+                    'code' => 200,
+                ];
+            }
         }
 
         // Create a new authentication session and refresh token.
@@ -147,7 +159,11 @@ class UserService
      */
     public function completeTwoFactorLogin(
         string $challengeToken,
-        string $code
+        string $code,
+        bool $trustDevice = false,
+        ?string $userAgent = null,
+        ?string $ipAddress = null,
+        ?string $deviceName = null
     ): array {
         $user = null;
         $failureReason = null;
@@ -239,6 +255,22 @@ class UserService
         // The challenge has been consumed successfully.
         $challenge = $result['challenge'];
 
+        $trustedDeviceToken = null;
+
+        // Create a trusted device only if explicitly requested.
+        if ($trustDevice) {
+            $trustedDeviceData = $this->trustedDeviceService->create(
+                user: $user,
+                deviceName: $deviceName !== null
+                ? trim($deviceName)
+                : null,
+                userAgent: $userAgent,
+                ipAddress: $ipAddress
+            );
+
+            $trustedDeviceToken = $trustedDeviceData['token'];
+        }
+
         // Create the authentication session and refresh token.
         $sessionData = $this->refreshTokenService->createSession(
             user: $user,
@@ -265,6 +297,7 @@ class UserService
                 'refresh_token' => $sessionData['refresh_token'],
                 'client_type' => $challenge['client_type'],
                 'remember_me' => $challenge['remember_me'],
+                'trusted_device_token' => $trustedDeviceToken,
             ],
             'code' => 200,
         ];
