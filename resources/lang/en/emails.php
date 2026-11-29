@@ -1,4 +1,3 @@
-
 <?php
 
 return [
@@ -22,6 +21,23 @@ return [
             'warning_body' => 'If you did not make these attempts, we recommend changing your account password as soon as possible and making sure the email account associated with your profile is secure.',
             'closing' => 'If these attempts were made by you, no further action is required.',
             'footer' => 'This email was sent to notify you of a security event. Please do not reply to this email.',
+        ],
+        'new_login' => [
+            'subject' => 'New Login to Your Account',
+            'title' => 'New Login Detected',
+            'greeting' => 'Hello :name,',
+            'description' => 'A successful login to your account was detected from a new or unrecognized device.',
+            'date' => 'Login Date',
+            'ip_address' => 'IP Address',
+            'device' => 'Device / Browser',
+            'client_type' => 'Platform',
+            'clients' => [
+                'web' => 'Web',
+                'mobile' => 'Mobile',
+            ],
+            'unknown' => 'Unknown',
+            'warning' => 'If this login was not performed by you, we recommend changing your password immediately and reviewing your trusted devices and active sessions.',
+            'closing' => 'If this was you, no further action is required.',
         ],
 
     ],

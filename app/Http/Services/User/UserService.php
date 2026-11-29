@@ -11,6 +11,7 @@ use App\Jobs\SendVerificationEmail;
 use App\Models\User\AuthSession;
 use App\Models\User\EmailChangeRequest;
 use App\Models\User\User;
+use App\Notifications\NewLoginNotification;
 use App\Repositories\Contracts\Payment\WalletRepositoryInterface;
 use App\Repositories\Contracts\User\RoleRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
@@ -93,51 +94,57 @@ class UserService
             ];
         }
 
-        // Check whether two-factor authentication is enabled.
-        if ($user->twoFactorAuth?->isEnabled()) {
-
-            // Check whether the current device is trusted.
-            $trustedDevice = $this->trustedDeviceService->validate(
-                $user,
-                $data['trusted_device_token'] ?? ''
-            );
-
-            // Require two-factor authentication if the device is not trusted.
-            if (!$trustedDevice) {
-                $challengeToken = $this->loginChallengeService->create(
-                    user: $user,
-                    clientType: $clientType,
-                    rememberMe: $rememberMe,
-                    ipAddress: $data['ip_address'] ?? null,
-                    userAgent: $data['user_agent'] ?? null
-                );
-
-                return [
-                    'status' => true,
-                    'message' => __('messages.two_factor_required'),
-                    'data' => [
-                        'requires_two_factor' => true,
-                        'challenge_token' => $challengeToken,
-                        'expires_in' => 300,
-                    ],
-                    'code' => 200,
-                ];
-            }
-        }
-
-        // Create a new authentication session and refresh token.
-        $sessionData = $this->refreshTokenService->createSession(
-            user: $user,
-            clientType: $clientType,
-            rememberMe: $rememberMe,
-            ipAddress: $data['ip_address'] ?? null,
-            userAgent: $data['user_agent'] ?? null
+        // Check whether the current device is trusted.
+        $trustedDevice = $this->trustedDeviceService->validate(
+            $user,
+            $data['trusted_device_token'] ?? ''
         );
 
-        // Generate an access token linked to this session.
+        // Require 2FA if enabled and the current device is not trusted.
+        if ($user->twoFactorAuth?->isEnabled() && !$trustedDevice) {
+            $challengeToken = $this->loginChallengeService->create(
+                user: $user,
+                clientType: $clientType,
+                rememberMe: $rememberMe,
+                ipAddress: $data['ip_address'] ?? null,
+                userAgent: $data['user_agent'] ?? null
+            );
+
+            return [
+                'status' => true,
+                'message' => __('messages.two_factor_required'),
+                'data' => [
+                    'requires_two_factor' => true,
+                    'challenge_token' => $challengeToken,
+                    'expires_in' => 300,
+                ],
+                'code' => 200,
+            ];
+        }
+
+        // Create session and refresh token.
+        $sessionData = $this->refreshTokenService->createSession(
+            $user,
+            $clientType,
+            $rememberMe,
+            $data['ip_address'] ?? null,
+            $data['user_agent'] ?? null
+        );
+
         $token = JWTAuth::claims([
             'sid' => $sessionData['session']->id,
         ])->fromUser($user);
+
+        // Send login alert for untrusted devices.
+        if (!$trustedDevice) {
+            $user->notify(
+                new NewLoginNotification([
+                    'ip_address' => $data['ip_address'] ?? null,
+                    'user_agent' => $data['user_agent'] ?? null,
+                    'client_type' => $clientType,
+                ])
+            );
+        }
 
         return [
             'status' => true,
@@ -256,6 +263,7 @@ class UserService
         $challenge = $result['challenge'];
 
         $trustedDeviceToken = null;
+        $isTrustedDevice = false;
 
         // Create a trusted device only if explicitly requested.
         if ($trustDevice) {
@@ -269,6 +277,7 @@ class UserService
             );
 
             $trustedDeviceToken = $trustedDeviceData['token'];
+            $isTrustedDevice = true;
         }
 
         // Create the authentication session and refresh token.
@@ -284,6 +293,15 @@ class UserService
         $token = JWTAuth::claims([
             'sid' => $sessionData['session']->id,
         ])->fromUser($user);
+
+        // Send login alert for untrusted devices.
+        if (!$isTrustedDevice) {
+            $user->notify(new NewLoginNotification([
+                'ip_address' => $challenge['ip_address'] ?? null,
+                'user_agent' => $challenge['user_agent'] ?? null,
+                'client_type' => $challenge['client_type'] ?? 'web',
+            ]));
+        }
 
         return [
             'status' => true,

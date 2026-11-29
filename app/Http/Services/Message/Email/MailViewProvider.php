@@ -32,7 +32,8 @@ class MailViewProvider extends Mailable
     public function build()
     {
         return $this->subject($this->subject)
-            ->view($this->viewName);
+            ->view($this->viewName)
+            ->with($this->details);
     }
 
     public function attachments()
