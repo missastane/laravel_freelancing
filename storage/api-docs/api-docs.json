@@ -7885,7 +7885,7 @@
                 ]
             }
         },
-        "/api/profile/settings": {
+        "/api/profile/login-alert-settings": {
             "get": {
                 "tags": [
                     "Profile",
@@ -7893,7 +7893,7 @@
                 ],
                 "summary": "Retrieve user settings",
                 "description": "Retrieve the authenticated user's settings. If no settings record exists, default settings will be created and returned.",
-                "operationId": "194f60386ef975b51a85727a36e123da",
+                "operationId": "4741a93f60156aca8e9e0b58407fdcfa",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
@@ -7912,7 +7912,7 @@
                                         {
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#/components/schemas/UserSetting"
+                                                    "$ref": "#/components/schemas/UserLoginAlertSetting"
                                                 }
                                             },
                                             "type": "object"
@@ -7946,7 +7946,7 @@
                 ],
                 "summary": "Update user settings",
                 "description": "Update the authenticated user's settings. Both fields are optional, allowing individual settings to be updated independently.",
-                "operationId": "75c143e912ede43a82c0c9dca76c2aaf",
+                "operationId": "525aa94033d6d2d2b59bbd8cf9e13dc0",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
@@ -7987,7 +7987,7 @@
                                         {
                                             "properties": {
                                                 "data": {
-                                                    "$ref": "#/components/schemas/UserSetting"
+                                                    "$ref": "#/components/schemas/UserLoginAlertSetting"
                                                 }
                                             },
                                             "type": "object"
@@ -8009,6 +8009,174 @@
                     },
                     "422": {
                         "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/notification-settings": {
+            "get": {
+                "tags": [
+                    "Profile",
+                    "Notification Settings"
+                ],
+                "summary": "Retrieve user notification settings",
+                "description": "Retrieve the authenticated user's notification settings, including delivery channels, quiet hours, and digest preferences. If no settings record exists, default settings will be created and returned.",
+                "operationId": "f494a014a4b689a53ddde9165fcd4225",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Notification settings retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserNotificationSetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Profile",
+                    "Notification Settings"
+                ],
+                "summary": "Update user notification settings",
+                "description": "Update the authenticated user's notification settings. Partial updates are supported. Push notifications cannot currently be enabled because the delivery infrastructure is not yet available.",
+                "operationId": "b4d91bb65d26a6e1f6446d2191a2b5a2",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "in_app_enabled": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "email_enabled": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "quiet_hours_enabled": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "quiet_hours_start": {
+                                        "type": "string",
+                                        "format": "time",
+                                        "example": "22:00"
+                                    },
+                                    "quiet_hours_end": {
+                                        "type": "string",
+                                        "format": "time",
+                                        "example": "08:00"
+                                    },
+                                    "timezone": {
+                                        "type": "string",
+                                        "example": "Asia/Tehran"
+                                    },
+                                    "digest_enabled": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "digest_cadence": {
+                                        "type": "string",
+                                        "example": "daily",
+                                        "enum": [
+                                            "daily",
+                                            "weekly"
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Notification settings updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserNotificationSetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error, including unsupported Push notification settings or invalid timezone, time, or digest cadence.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -9473,7 +9641,7 @@
                 },
                 "type": "object"
             },
-            "UserSetting": {
+            "UserLoginAlertSetting": {
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -9486,6 +9654,66 @@
                     "login_alerts_in_app": {
                         "type": "boolean",
                         "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "UserNotificationSetting": {
+                "properties": {
+                    "channels": {
+                        "properties": {
+                            "in_app": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "email": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "push": {
+                                "type": "boolean",
+                                "example": false
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "quiet_hours": {
+                        "properties": {
+                            "enabled": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "start": {
+                                "type": "string",
+                                "example": "22:00"
+                            },
+                            "end": {
+                                "type": "string",
+                                "example": "08:00"
+                            },
+                            "timezone": {
+                                "type": "string",
+                                "example": "UTC"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "digest": {
+                        "properties": {
+                            "enabled": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "cadence": {
+                                "type": "string",
+                                "example": "daily",
+                                "enum": [
+                                    "daily",
+                                    "weekly"
+                                ]
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -9598,6 +9826,10 @@
         {
             "name": "User Settings",
             "description": "User Settings"
+        },
+        {
+            "name": "Notification Settings",
+            "description": "Notification Settings"
         }
     ]
 }

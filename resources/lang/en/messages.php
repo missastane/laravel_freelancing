@@ -68,9 +68,11 @@ return [
    'auth_sessions_retrieved' => 'Active sessions retrieved successfully.',
    'auth_session_revoked' => 'The session has been revoked successfully.',
    'other_auth_sessions_revoked' => 'All other active sessions have been revoked successfully.',
-   'user_settings_retrieved' => 'User settings retrieved successfully.',
-   'user_settings_updated' => 'User settings updated successfully.',
-   
+   'user_login_alert_settings_retrieved' => 'User settings retrieved successfully.',
+   'user_login_alert_settings_updated' => 'User settings updated successfully.',
+   'user_notification_settings_retrieved' => 'Notification settings retrieved successfully.',
+   'user_notification_settings_updated' => 'Notification settings updated successfully.',
+
 
 
 ];

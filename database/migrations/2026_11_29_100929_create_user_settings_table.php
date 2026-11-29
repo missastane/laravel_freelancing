@@ -9,7 +9,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('user_settings', function (Blueprint $table) {
+        Schema::create('user_login_alert_settings', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('user_id')
@@ -27,6 +27,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('user_settings');
+        Schema::dropIfExists('user_login_alert_settings');
     }
 };

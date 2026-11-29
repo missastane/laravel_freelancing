@@ -68,8 +68,10 @@ return [
   'auth_sessions_retrieved' => 'نشست‌های فعال با موفقیت دریافت شدند.',
   'auth_session_revoked' => 'نشست موردنظر با موفقیت باطل شد.',
   'other_auth_sessions_revoked' => 'تمام نشست‌های فعال دیگر با موفقیت باطل شدند.',
-  'user_settings_retrieved' => 'تنظیمات کاربر با موفقیت دریافت شدند.',
-  'user_settings_updated' => 'تنظیمات کاربر با موفقیت به‌روزرسانی شدند.',
+  'user_login_alert_settings_retrieved' => 'تنظیمات کاربر با موفقیت دریافت شدند.',
+  'user_login_alert_settings_updated' => 'تنظیمات کاربر با موفقیت به‌روزرسانی شدند.',
+  'user_notification_settings_retrieved' => 'تنظیمات اعلان‌ها با موفقیت دریافت شد.',
+  'user_notification_settings_updated' => 'تنظیمات اعلان‌ها با موفقیت به‌روزرسانی شد.',
 
 
 

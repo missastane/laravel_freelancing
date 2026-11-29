@@ -3,24 +3,24 @@
 namespace App\Http\Controllers\Api\Public;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Public\UpdateUserSettingRequest;
-use App\Http\Resources\User\UserSettingResource;
-use App\Http\Services\User\UserSettingService;
+use App\Http\Requests\Public\UpdateUserLoginAlertSettingRequest;
+use App\Http\Resources\User\UserLoginAlertSettingResource;
+use App\Http\Services\User\UserLoginAlertSettingService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
-class UserSettingController extends Controller
+class UserLoginAlertSettingController extends Controller
 {
     use ApiResponseTrait;
 
     public function __construct(
-        private UserSettingService $userSettingService
+        private UserLoginAlertSettingService $userSettingService
     ) {
     }
 
     #[OA\Get(
-        path: "/api/profile/settings",
+        path: "/api/profile/login-alert-settings",
         summary: "Retrieve user settings",
         description: "Retrieve the authenticated user's settings. If no settings record exists, default settings will be created and returned.",
         tags: ["Profile", "User Settings"],
@@ -39,7 +39,7 @@ class UserSettingController extends Controller
                             properties: [
                                 new OA\Property(
                                     property: "data",
-                                    ref: "#/components/schemas/UserSetting"
+                                    ref: "#/components/schemas/UserLoginAlertSetting"
                                 ),
                             ]
                         ),
@@ -63,15 +63,15 @@ class UserSettingController extends Controller
 
         return $this->success(
             $settings,
-            __('messages.user_settings_retrieved'),
+            __('messages.user_login_alert_settings_retrieved'),
             200,
-            UserSettingResource::class
+            UserLoginAlertSettingResource::class
         );
     }
 
 
     #[OA\Patch(
-        path: "/api/profile/settings",
+        path: "/api/profile/login-alert-settings",
         summary: "Update user settings",
         description: "Update the authenticated user's settings. Both fields are optional, allowing individual settings to be updated independently.",
         tags: ["Profile", "User Settings"],
@@ -109,7 +109,7 @@ class UserSettingController extends Controller
                             properties: [
                                 new OA\Property(
                                     property: "data",
-                                    ref: "#/components/schemas/UserSetting"
+                                    ref: "#/components/schemas/UserLoginAlertSetting"
                                 ),
                             ]
                         ),
@@ -132,7 +132,7 @@ class UserSettingController extends Controller
             ),
         ]
     )]
-    public function update(UpdateUserSettingRequest $request)
+    public function update(UpdateUserLoginAlertSettingRequest $request)
     {
         $settings = $this->userSettingService->updateSettings(
             $request->user(),
@@ -141,9 +141,9 @@ class UserSettingController extends Controller
 
         return $this->success(
             $settings,
-            __('messages.user_settings_updated'),
+            __('messages.user_login_alert_settings_updated'),
             200,
-            UserSettingResource::class
+            UserLoginAlertSettingResource::class
         );
     }
 }
