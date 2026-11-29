@@ -68,7 +68,9 @@ return [
    'auth_sessions_retrieved' => 'Active sessions retrieved successfully.',
    'auth_session_revoked' => 'The session has been revoked successfully.',
    'other_auth_sessions_revoked' => 'All other active sessions have been revoked successfully.',
-
+   'user_settings_retrieved' => 'User settings retrieved successfully.',
+   'user_settings_updated' => 'User settings updated successfully.',
+   
 
 
 ];

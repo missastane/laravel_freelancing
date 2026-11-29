@@ -58,6 +58,7 @@ use App\Http\Controllers\Api\Customer\WithdrawalRequestController as CustomerWit
 use App\Http\Controllers\Api\Admin\Market\WithdrawalController;
 use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\Auth\TrustedDeviceController;
+use App\Http\Controllers\Api\Public\UserSettingController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -352,6 +353,13 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/{post}/submit-comment', [PostCommentController::class, 'store']);
     });
     Route::prefix('profile')->group(function () {
+        Route::prefix('/settings')
+            ->controller(UserSettingController::class)
+            ->group(function () {
+                Route::get('/', 'show');
+                Route::patch('/', 'update');
+            });
+
         Route::get('/', [ProfileController::class, 'index']);
         Route::put('/update', [ProfileController::class, 'updateBasicInfo']);
         Route::patch('/change-locale', [LocaleController::class, 'update'])

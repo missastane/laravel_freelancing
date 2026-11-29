@@ -7885,6 +7885,146 @@
                 ]
             }
         },
+        "/api/profile/settings": {
+            "get": {
+                "tags": [
+                    "Profile",
+                    "User Settings"
+                ],
+                "summary": "Retrieve user settings",
+                "description": "Retrieve the authenticated user's settings. If no settings record exists, default settings will be created and returned.",
+                "operationId": "194f60386ef975b51a85727a36e123da",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "User settings retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserSetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Profile",
+                    "User Settings"
+                ],
+                "summary": "Update user settings",
+                "description": "Update the authenticated user's settings. Both fields are optional, allowing individual settings to be updated independently.",
+                "operationId": "75c143e912ede43a82c0c9dca76c2aaf",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "login_alerts_email": {
+                                        "description": "Enable or disable email alerts for new device logins.",
+                                        "type": "boolean",
+                                        "example": false
+                                    },
+                                    "login_alerts_in_app": {
+                                        "description": "Enable or disable in-app notifications for new device logins.",
+                                        "type": "boolean",
+                                        "example": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User settings updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserSetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/change-locale": {
             "patch": {
                 "tags": [
@@ -9332,6 +9472,23 @@
                     }
                 },
                 "type": "object"
+            },
+            "UserSetting": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "login_alerts_email": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "login_alerts_in_app": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
             }
         },
         "parameters": {
@@ -9437,6 +9594,10 @@
         {
             "name": "Account Deletion",
             "description": "Account Deletion"
+        },
+        {
+            "name": "User Settings",
+            "description": "User Settings"
         }
     ]
 }
