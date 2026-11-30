@@ -206,6 +206,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne(UserLoginAlertSetting::class);
     }
 
+    public function notificationCategorySettings(): HasMany
+    {
+        return $this->hasMany(UserNotificationCategorySetting::class);
+    }
+
     public function notificationSettings(): HasOne
     {
         return $this->hasOne(UserNotificationSetting::class);

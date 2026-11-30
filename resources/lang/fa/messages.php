@@ -72,6 +72,8 @@ return [
   'user_login_alert_settings_updated' => 'تنظیمات کاربر با موفقیت به‌روزرسانی شدند.',
   'user_notification_settings_retrieved' => 'تنظیمات اعلان‌ها با موفقیت دریافت شد.',
   'user_notification_settings_updated' => 'تنظیمات اعلان‌ها با موفقیت به‌روزرسانی شد.',
+  'user_notification_category_settings_retrieved' => 'تنظیمات دسته‌بندی اعلان‌ها با موفقیت دریافت شد.',
+  'user_notification_category_settings_updated' => 'تنظیمات دسته‌بندی اعلان‌ها با موفقیت به‌روزرسانی شد.',
 
 
 

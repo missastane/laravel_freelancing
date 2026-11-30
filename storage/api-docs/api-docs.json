@@ -8025,6 +8025,191 @@
                 ]
             }
         },
+        "/api/profile/notification-category-settings": {
+            "get": {
+                "tags": [
+                    "Profile",
+                    "Notification Settings"
+                ],
+                "summary": "Retrieve notification category settings",
+                "description": "Retrieve the authenticated user's notification category settings for their currently active role. Default settings are automatically created for categories that do not yet have a stored preference. The security category is always enabled and cannot be disabled.",
+                "operationId": "3a6f954fa0ef49d98ab0a289275a1e41",
+                "parameters": [
+                    {
+                        "name": "X-Locale",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "en",
+                            "enum": [
+                                "en",
+                                "fa"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Notification category settings retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserNotificationCategorySetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Profile",
+                    "Notification Settings"
+                ],
+                "summary": "Update notification category settings",
+                "description": "Update one or more notification category preferences for the authenticated user's currently active role. Only categories available for the active role can be updated. The security category is always enabled and cannot be modified. Omitted categories remain unchanged.",
+                "operationId": "8e52cb87ac53abc9a9cc50db2a8f8ae9",
+                "parameters": [
+                    {
+                        "name": "X-Locale",
+                        "in": "header",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "en",
+                            "enum": [
+                                "en",
+                                "fa"
+                            ]
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "categories"
+                                ],
+                                "properties": {
+                                    "categories": {
+                                        "type": "array",
+                                        "items": {
+                                            "required": [
+                                                "category",
+                                                "enabled"
+                                            ],
+                                            "properties": {
+                                                "category": {
+                                                    "description": "The notification category. Allowed values depend on the user's active role.",
+                                                    "type": "string",
+                                                    "example": "messages"
+                                                },
+                                                "enabled": {
+                                                    "type": "boolean",
+                                                    "example": false
+                                                }
+                                            },
+                                            "type": "object"
+                                        },
+                                        "example": [
+                                            {
+                                                "category": "messages",
+                                                "enabled": false
+                                            },
+                                            {
+                                                "category": "contracts",
+                                                "enabled": true
+                                            }
+                                        ],
+                                        "minItems": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Notification category settings updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserNotificationCategorySetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. The request contains invalid, duplicate, or unavailable notification categories.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/notification-settings": {
             "get": {
                 "tags": [
@@ -9654,6 +9839,46 @@
                     "login_alerts_in_app": {
                         "type": "boolean",
                         "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "UserNotificationCategorySetting": {
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "example": "freelancer",
+                        "enum": [
+                            "employer",
+                            "freelancer",
+                            "admin"
+                        ]
+                    },
+                    "categories": {
+                        "type": "array",
+                        "items": {
+                            "required": [
+                                "category",
+                                "enabled"
+                            ],
+                            "properties": {
+                                "category": {
+                                    "type": "string",
+                                    "example": "messages"
+                                },
+                                "enabled": {
+                                    "type": "boolean",
+                                    "example": true
+                                },
+                                "locked": {
+                                    "description": "Indicates whether the category is locked and cannot be disabled. Only present for the security category.",
+                                    "type": "boolean",
+                                    "example": true,
+                                    "nullable": true
+                                }
+                            },
+                            "type": "object"
+                        }
                     }
                 },
                 "type": "object"

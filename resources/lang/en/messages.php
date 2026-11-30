@@ -72,6 +72,8 @@ return [
    'user_login_alert_settings_updated' => 'User settings updated successfully.',
    'user_notification_settings_retrieved' => 'Notification settings retrieved successfully.',
    'user_notification_settings_updated' => 'Notification settings updated successfully.',
+   'user_notification_category_settings_retrieved' => 'Notification category settings retrieved successfully.',
+   'user_notification_category_settings_updated' => 'Notification category settings updated successfully.',
 
 
 

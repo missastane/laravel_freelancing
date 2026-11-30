@@ -59,6 +59,7 @@ use App\Http\Controllers\Api\Admin\Market\WithdrawalController;
 use App\Http\Controllers\Api\FileController;
 use App\Http\Controllers\Api\Auth\TrustedDeviceController;
 use App\Http\Controllers\Api\Public\UserLoginAlertSettingController;
+use App\Http\Controllers\Api\Public\UserNotificationCategorySettingController;
 use App\Http\Controllers\Api\Public\UserNotificationSettingController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
@@ -364,6 +365,13 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::prefix('/notification-settings')
             ->controller(UserNotificationSettingController::class)
+            ->group(function () {
+                Route::get('/', 'show');
+                Route::patch('/', 'update');
+            });
+
+        Route::prefix('/notification-category-settings')
+            ->controller(UserNotificationCategorySettingController::class)
             ->group(function () {
                 Route::get('/', 'show');
                 Route::patch('/', 'update');
