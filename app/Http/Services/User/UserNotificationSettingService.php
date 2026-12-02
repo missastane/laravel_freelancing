@@ -14,6 +14,7 @@ class UserNotificationSettingService
             [
                 'in_app_enabled' => true,
                 'email_enabled' => true,
+                'sms_enabled' => false,
                 'push_enabled' => false,
 
                 'quiet_hours_enabled' => false,

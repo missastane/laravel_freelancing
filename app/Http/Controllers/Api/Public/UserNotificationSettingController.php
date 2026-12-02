@@ -94,6 +94,11 @@ class UserNotificationSettingController extends Controller
                         example: true
                     ),
                     new OA\Property(
+                        property: "sms_enabled",
+                        type: "boolean",
+                        example: false
+                    ),
+                    new OA\Property(
                         property: "quiet_hours_enabled",
                         type: "boolean",
                         example: true

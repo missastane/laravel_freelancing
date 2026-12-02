@@ -28,6 +28,12 @@ class UpdateUserNotificationSettingRequest extends FormRequest
                 'boolean',
             ],
 
+            'sms_enabled' => [
+                'sometimes',
+                'required',
+                'boolean',
+            ],
+
             // Push is not supported yet.
             'push_enabled' => [
                 'prohibited',

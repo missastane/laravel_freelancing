@@ -8291,6 +8291,10 @@
                                         "type": "boolean",
                                         "example": true
                                     },
+                                    "sms_enabled": {
+                                        "type": "boolean",
+                                        "example": false
+                                    },
                                     "quiet_hours_enabled": {
                                         "type": "boolean",
                                         "example": true

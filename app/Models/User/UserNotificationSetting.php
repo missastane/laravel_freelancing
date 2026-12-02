@@ -13,6 +13,7 @@ class UserNotificationSetting extends Model
         // Delivery channels
         'in_app_enabled',
         'email_enabled',
+        'sms_enabled',
         'push_enabled',
 
         // Quiet hours
@@ -31,6 +32,7 @@ class UserNotificationSetting extends Model
         return [
             'in_app_enabled' => 'boolean',
             'email_enabled' => 'boolean',
+            'sms_enabled' => 'boolean',
             'push_enabled' => 'boolean',
 
             'quiet_hours_enabled' => 'boolean',

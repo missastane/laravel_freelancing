@@ -13,6 +13,7 @@ class UserNotificationSettingResource extends JsonResource
             'channels' => [
                 'in_app' => $this->in_app_enabled,
                 'email' => $this->email_enabled,
+                'sms' => $this->sms_enabled,
                 'push' => $this->push_enabled,
             ],
 

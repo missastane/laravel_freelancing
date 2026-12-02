@@ -17,6 +17,7 @@ return new class extends Migration {
 
             $table->boolean('in_app_enabled')->default(true);
             $table->boolean('email_enabled')->default(true);
+            $table->boolean('sms_enabled')->default(false);
             $table->boolean('push_enabled')->default(false);
 
             $table->boolean('quiet_hours_enabled')->default(false);

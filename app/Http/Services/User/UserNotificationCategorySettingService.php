@@ -20,7 +20,7 @@ class UserNotificationCategorySettingService
             'proposal_status' => true,
         ],
         'employer' => [
-            'new_proposals' => true,
+            'proposals' => true,
             'project_activity' => true,
         ],
         'admin' => [],
