@@ -1,7 +1,5 @@
 <?php
 
-use App\Jobs\ProcessAccountDeletionJob;
-use App\Models\User\AccountDeletionRequest;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -16,5 +14,9 @@ Schedule::command('app:dispatch-due-account-deletion-requests')
     ->withoutOverlapping();
 
 Schedule::command('notifications:process-email-digest')
+    ->everyMinute()
+    ->withoutOverlapping();
+
+Schedule::command('notifications:process-deferred')
     ->everyMinute()
     ->withoutOverlapping();

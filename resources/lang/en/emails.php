@@ -58,6 +58,12 @@ return [
             'view_details' => 'View details',
             'closing' => 'Thank you for using Karinja.',
         ],
+        'deferred' => [
+            'title' => 'Notification',
+            'preheader' => 'You have a notification waiting for you.',
+            'greeting' => 'Hello :name,',
+            'closing' => 'Thank you for using our platform.',
+        ],
     ],
 
 ];

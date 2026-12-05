@@ -12,7 +12,7 @@ class QuietHoursService
      * Return the next allowed email delivery time.
      * Returns null if the user is not currently in quiet hours.
      */
-    public function getNextAllowedEmailAt(
+    public function getNextAllowedAt(
         UserNotificationSetting $settings
     ): ?CarbonImmutable {
         if (!$settings->quiet_hours_enabled) {

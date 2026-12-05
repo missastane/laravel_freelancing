@@ -99,7 +99,7 @@ class EmailDigestProcessor
 
                 // Check quiet hours before sending any email.
                 $nextAllowedAt = $this->quietHoursService
-                    ->getNextAllowedEmailAt($settings);
+                    ->getNextAllowedAt($settings);
 
                 if ($nextAllowedAt !== null) {
                     $this->rescheduleItems($eligibleItems, $nextAllowedAt);
