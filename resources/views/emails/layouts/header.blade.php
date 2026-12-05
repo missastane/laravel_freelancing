@@ -1,18 +1,18 @@
-<!-- start header -->
-<header class="header mb-4">
 
+<tr>
+    <td align="center"
+        style="background-color:#172554;padding:28px 20px;">
 
-    <!-- start top-header logo, searchbox and cart -->
-    <section class="top-header">
-        <section class="container-xxl ">
-            <section class="d-flex justify-content-between align-items-center py-3">
-                <section class=""><a class="text-decoration-none" href="{{ route('customer.home') }}"><img src="{{ asset('customer-assets/images/logo/8.png') }}" alt="logo"></a></section>
+        <a href="{{ config('app.url') }}"
+           target="_blank"
+           style="color:#ffffff;text-decoration:none;
+                  font-family:Arial,Tahoma,sans-serif;
+                  font-size:26px;font-weight:bold;
+                  letter-spacing:0.5px;">
 
-            </section>
-        </section>
-    </section>
-    <!-- end top-header logo, searchbox and cart -->
+            Karinja
 
+        </a>
 
-</header>
-<!-- end header -->
+    </td>
+</tr>

@@ -30,6 +30,7 @@ class SendTwoFactorLoginAttemptsExceededEmail implements ShouldQueue
         );
 
         $emailService->setDetails([
+            'locale' => $locale,
             'name' => $user->user_name,
             'attempted_at' => now()->locale($locale)->translatedFormat('Y/m/d H:i'),
             'ip_address' => $challenge['ip_address'] ?? null,

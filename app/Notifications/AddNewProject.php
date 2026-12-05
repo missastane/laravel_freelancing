@@ -5,12 +5,14 @@ namespace App\Notifications;
 use App\Broadcasting\SendWithLimit\EmailChannel;
 use App\Broadcasting\SendWithLimit\NotificationChannel;
 use App\Broadcasting\SendWithLimit\SmsChannel;
+use App\Notifications\Contracts\DigestableNotification;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AddNewProject extends Notification implements ShouldQueue
+class AddNewProject extends Notification implements ShouldQueue, HasNotificationCategory, DigestableNotification
 {
     use Queueable;
 
@@ -20,6 +22,21 @@ class AddNewProject extends Notification implements ShouldQueue
     public function __construct(
         protected string $message,
     ) {
+    }
+
+    public function category(): string
+    {
+        return 'new_matches';
+    }
+
+    public function toDigest($notifiable): array
+    {
+        return [
+            'subject' => 'پروژه جدید متناسب با مهارت‌های شما',
+            'message' => $this->message,
+            'action_url' => null,
+            'metadata' => [],
+        ];
     }
 
     /**

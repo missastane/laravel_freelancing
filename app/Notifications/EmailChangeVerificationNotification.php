@@ -2,19 +2,22 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\SecurityCriticalNotification;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
 
-class EmailChangeVerificationNotification extends Notification
+class EmailChangeVerificationNotification extends Notification implements ShouldQueue, SecurityCriticalNotification
 {
     use Queueable;
 
     public function __construct(
         public string $newEmail,
         public string $plainToken
-    ) {}
+    ) {
+    }
 
     public function via(object $notifiable): array
     {

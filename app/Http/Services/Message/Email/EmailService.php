@@ -3,6 +3,7 @@
 namespace App\Http\Services\Message\Email;
 
 use App\Http\InterFaces\MessageInterface;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Mail;
 
 class EmailService implements MessageInterface
@@ -13,10 +14,11 @@ class EmailService implements MessageInterface
     private $locale;
     private $subjectTranslation;
     private $subjectReplacements = [];
-    private $view = 'emails.send-otp';
+    private $view = 'emails.generic';
     private $from = [];
-
     private $to;
+    private ?MailMessage $mailMessage = null;
+    private bool $useMailMessage = false;
 
     public function getDetails()
     {
@@ -89,26 +91,55 @@ class EmailService implements MessageInterface
         $this->to = $to;
     }
 
+    public function setMailMessage(MailMessage $message)
+    {
+        $this->mailMessage = $message;
+        $this->useMailMessage = true;
+    }
+
     public function fire()
     {
-        $locale = $this->locale ?: config('app.locale');
+        try {
+            $locale = $this->locale ?: config('app.locale');
 
-        $subject = $this->subjectTranslation
-            ? __($this->subjectTranslation, $this->subjectReplacements, $locale)
-            : $this->subject;
+            $mail = Mail::to($this->to)->locale($locale);
 
-        Mail::to($this->to)
-            ->locale($locale)
-            ->send(
-                new MailViewProvider(
-                    $this->details,
-                    $subject,
-                    $this->from,
-                    $this->files,
-                    $this->view
-                )
-            );
+            if ($this->useMailMessage) {
+                $mail->send($this->mailMessage);
+            } else {
+                $subject = $this->subjectTranslation
+                    ? __($this->subjectTranslation, $this->subjectReplacements, $locale)
+                    : $this->subject;
 
-        return true;
+                $mail->send(
+                    new MailViewProvider(
+                        $this->details,
+                        $subject,
+                        $this->from,
+                        $this->files,
+                        $this->view
+                    )
+                );
+            }
+
+            return true;
+        } finally {
+            $this->reset();
+        }
+    }
+
+    private function reset(): void
+    {
+        $this->details = null;
+        $this->subject = null;
+        $this->files = null;
+        $this->locale = null;
+        $this->subjectTranslation = null;
+        $this->subjectReplacements = [];
+        $this->view = 'emails.generic';
+        $this->from = [];
+        $this->to = null;
+        $this->mailMessage = null;
+        $this->useMailMessage = false;
     }
 }

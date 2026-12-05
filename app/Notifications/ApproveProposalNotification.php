@@ -4,12 +4,14 @@ namespace App\Notifications;
 
 use App\Broadcasting\SendWithoutLimit\SmsChannel;
 use App\Models\Market\Proposal;
+use App\Notifications\Contracts\DigestableNotification;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ApproveProposalNotification extends Notification implements ShouldQueue
+class ApproveProposalNotification extends Notification implements ShouldQueue, HasNotificationCategory, DigestableNotification
 {
     use Queueable;
 
@@ -21,6 +23,21 @@ class ApproveProposalNotification extends Notification implements ShouldQueue
         //
     }
 
+    public function category(): string
+    {
+        return 'proposal_status';
+    }
+
+    public function toDigest($notifiable): array
+    {
+        return [
+            'subject' => "تأیید پیشنهاد {$this->proposal->id}",
+            'message' => $this->message,
+            'action_url' => null,
+            'metadata' => [],
+        ];
+    }
+
     /**
      * Get the notification's delivery channels.
      *
@@ -28,7 +45,7 @@ class ApproveProposalNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['mail','database',SmsChannel::class];
+        return ['mail', 'database', SmsChannel::class];
     }
 
     /**

@@ -2,12 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\SecurityCriticalNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ResetPasswordNotification extends Notification
+class ResetPasswordNotification extends Notification implements ShouldQueue, SecurityCriticalNotification
 {
     use Queueable;
     protected $token;

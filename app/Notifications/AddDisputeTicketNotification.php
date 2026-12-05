@@ -2,12 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AddDisputeTicketNotification extends Notification
+class AddDisputeTicketNotification extends Notification implements ShouldQueue, HasNotificationCategory
 {
     use Queueable;
 
@@ -17,6 +18,11 @@ class AddDisputeTicketNotification extends Notification
     public function __construct(protected $project)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'contracts';
     }
 
     /**

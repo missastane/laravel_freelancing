@@ -14,3 +14,7 @@ Artisan::command('inspire', function () {
 Schedule::command('app:dispatch-due-account-deletion-requests')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('notifications:process-email-digest')
+    ->everyMinute()
+    ->withoutOverlapping();

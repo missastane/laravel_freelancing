@@ -3,17 +3,19 @@
 namespace App\Notifications;
 
 use App\Notifications\Channels\EmailServiceChannel;
+use App\Notifications\Contracts\LoginAlertNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
 
-class NewLoginNotification extends Notification implements ShouldQueue
+class NewLoginNotification extends Notification implements ShouldQueue, LoginAlertNotification
 {
     use Queueable;
 
     public function __construct(
         public array $details
-    ) {}
+    ) {
+    }
 
     /**
      * Determine notification delivery channels.
@@ -50,6 +52,7 @@ class NewLoginNotification extends Notification implements ShouldQueue
             ],
             'view' => 'emails.security.new-login',
             'details' => [
+                'locale' => $locale,
                 'name' => $notifiable->user_name,
                 'logged_in_at' => now()
                     ->locale($locale)

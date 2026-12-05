@@ -3,12 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\User\User;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AddDisputeRequestNotif extends Notification
+class AddDisputeRequestNotif extends Notification implements HasNotificationCategory, ShouldQueue
 {
     use Queueable;
 
@@ -18,6 +19,11 @@ class AddDisputeRequestNotif extends Notification
     public function __construct(public User $user)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'contracts';
     }
 
     /**

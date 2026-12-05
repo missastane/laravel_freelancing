@@ -42,4 +42,22 @@ return [
 
     ],
 
+    'notifications' => [
+        'digest' => [
+            'title' => 'Your notification digest',
+            'subject' => 'Your notification digest',
+            'preheader' => 'You have :count new notifications.',
+            'greeting' => 'Hello :name,',
+            'intro' => 'Here is a summary of your :count new notifications.',
+            'view_details' => 'View details',
+            'closing' => 'Thank you for using Karinja.',
+        ],
+        'single' => [
+            'title' => 'New notification',
+            'greeting' => 'Hello :name,',
+            'view_details' => 'View details',
+            'closing' => 'Thank you for using Karinja.',
+        ],
+    ],
+
 ];

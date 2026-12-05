@@ -3,12 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\Market\Project;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ProjectUpdatedNotification extends Notification implements ShouldQueue
+class ProjectUpdatedNotification extends Notification implements ShouldQueue,HasNotificationCategory
 {
     use Queueable;
 
@@ -20,6 +21,12 @@ class ProjectUpdatedNotification extends Notification implements ShouldQueue
     {
         $this->project = $project;
     }
+
+      public function category(): string
+    {
+        return 'proposal_status';
+    }
+
     /**
      * Get the notification's delivery channels.
      *

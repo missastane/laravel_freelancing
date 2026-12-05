@@ -2,8 +2,10 @@
 
 namespace App\Http\Services\User;
 
+use App\Http\Services\Notification\EmailDigestService;
 use App\Models\User\User;
 use App\Models\User\UserNotificationSetting;
+use Illuminate\Support\Facades\DB;
 
 class UserNotificationSettingService
 {
@@ -32,10 +34,29 @@ class UserNotificationSettingService
         User $user,
         array $data
     ): UserNotificationSetting {
-        $settings = $this->getSettings($user);
+        return DB::transaction(function () use ($user, $data) {
+            $settings = $this->getSettings($user);
 
-        $settings->update($data);
+            // Keep the previous digest configuration.
+            $previousDigestEnabled = (bool) $settings->digest_enabled;
+            $previousDigestCadence = $settings->digest_cadence;
+            $previousTimezone = $settings->timezone;
 
-        return $settings->refresh();
+            $settings->update($data);
+            $settings->refresh();
+
+            // Check whether digest-related settings changed.
+            $digestSettingsChanged =
+                $previousDigestEnabled !== (bool) $settings->digest_enabled ||
+                $previousDigestCadence !== $settings->digest_cadence ||
+                $previousTimezone !== $settings->timezone;
+
+            if ($digestSettingsChanged) {
+                app(EmailDigestService::class)
+                    ->reschedulePendingItems($user);
+            }
+
+            return $settings;
+        });
     }
 }

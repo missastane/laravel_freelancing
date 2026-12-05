@@ -3,12 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\Market\Proposal;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ProposalUpdatedNotification extends Notification implements ShouldQueue
+class ProposalUpdatedNotification extends Notification implements ShouldQueue, HasNotificationCategory
 {
     use Queueable;
 
@@ -18,6 +19,11 @@ class ProposalUpdatedNotification extends Notification implements ShouldQueue
     public function __construct(protected Proposal $proposal)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'proposals';
     }
 
     /**

@@ -3,12 +3,15 @@
 namespace App\Notifications;
 
 use App\Models\Market\Proposal;
+use App\Notifications\Contracts\DigestableNotification;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class WithdrawProposalNotification extends Notification implements ShouldQueue
+class WithdrawProposalNotification extends Notification 
+implements ShouldQueue, HasNotificationCategory,DigestableNotification
 {
     use Queueable;
 
@@ -18,6 +21,21 @@ class WithdrawProposalNotification extends Notification implements ShouldQueue
     public function __construct(protected Proposal $proposal)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'proposal_status';
+    }
+
+     public function toDigest($notifiable): array
+    {
+        return [
+            'subject' => "Withdraw a proposal",
+            'message' => "فریلنسر گرامی، پیشنهاد شما روی پروژه '{$this->proposal->project->title} با موفقیت پس گرفته شد",
+            'action_url' => null,
+            'metadata' => [],
+        ];
     }
 
     /**

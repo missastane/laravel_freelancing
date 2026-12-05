@@ -20,7 +20,7 @@ class MailViewProvider extends Mailable
         $subject,
         $from,
         $files = null,
-        $viewName = 'emails.send-otp'
+        $viewName = 'emails.generic'
     ) {
         $this->details = $details;
         $this->subject = $subject;

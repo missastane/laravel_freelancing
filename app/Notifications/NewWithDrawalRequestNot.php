@@ -3,12 +3,13 @@
 namespace App\Notifications;
 
 use App\Models\User\User;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class NewWithDrawalRequestNot extends Notification implements ShouldQueue
+class NewWithDrawalRequestNot extends Notification implements ShouldQueue, HasNotificationCategory
 {
     use Queueable;
 
@@ -18,6 +19,11 @@ class NewWithDrawalRequestNot extends Notification implements ShouldQueue
     public function __construct(public User $user)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'payments';
     }
 
     /**

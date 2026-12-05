@@ -216,6 +216,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasOne(UserNotificationSetting::class);
     }
 
+    public function emailDigestItems(): HasMany
+    {
+        return $this->hasMany(EmailDigestItem::class);
+    }
+
     public function messages()
     {
         return $this->hasMany(Message::class);

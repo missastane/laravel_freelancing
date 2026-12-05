@@ -1,22 +1,41 @@
 
-<!-- start footer -->
-<footer class="footer">
-    <section class="container-xxl my-4">
-        <section class="row my-5">
-            <section class="col">
-                <section class="fw-bold">شرکت آمازون</section>
-                <section class="text-muted footer-intro">
-                    ما همواره تلاش می کنیم بهترین خدمات را به مشتریان آمازون ارائه کنیم. به شما کمک می کنیم بهترین انتخاب را داشته باشید و با اطمینان خاطر خرید را انجام بدهید و در کوتاه ترین زمان ممکن کالای خود را دریافت کنید. همچنین ما 24 ساعته در هفت روز هفته به مشتریان مان خدمات ارائه می دهیم. و 7 روز ضمانت برگشت برای تمامی کالاها داریم.
-                </section>
-            </section>
-        </section>
+@php
+    $locale = $locale ?? app()->getLocale();
 
-        <section class="row border-top pt-4">
-            <section class="col">
-                <section class="text-muted footer-intro text-center">کلیه حقوق این وبسایت متعلق به شرکت آمازون می باشد.</section>
-            </section>
-        </section>
-    </section>
-</footer>
-<!-- end footer -->
+    $footerText = $locale === 'fa'
+        ? 'این ایمیل از طرف Karinja برای شما ارسال شده است.'
+        : 'This email was sent to you by Karinja.';
 
+    $copyrightText = $locale === 'fa'
+        ? 'تمامی حقوق محفوظ است.'
+        : 'All rights reserved.';
+@endphp
+
+<tr>
+    <td align="center"
+        style="background-color:#f9fafb;
+               padding:24px 20px;
+               border-top:1px solid #e5e7eb;">
+
+        <p style="margin:0 0 8px;
+                  color:#6b7280;
+                  font-family:Arial,Tahoma,sans-serif;
+                  font-size:12px;
+                  line-height:1.8;">
+
+            {{ $footerText }}
+
+        </p>
+
+        <p style="margin:0;
+                  color:#9ca3af;
+                  font-family:Arial,Tahoma,sans-serif;
+                  font-size:11px;
+                  line-height:1.8;">
+
+            © {{ date('Y') }} Karinja. {{ $copyrightText }}
+
+        </p>
+
+    </td>
+</tr>

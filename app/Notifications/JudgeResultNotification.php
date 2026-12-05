@@ -2,12 +2,14 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\DigestableNotification;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class JudgeResultNotification extends Notification
+class JudgeResultNotification extends Notification implements ShouldQueue, HasNotificationCategory, DigestableNotification
 {
     use Queueable;
 
@@ -17,6 +19,21 @@ class JudgeResultNotification extends Notification
     public function __construct(protected string $message, protected $project)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'contracts';
+    }
+
+    public function toDigest($notifiable): array
+    {
+        return [
+            'subject' => "نتیجه داوری پروژه {$this->project->title}",
+            'message' => $this->message,
+            'action_url' => null,
+            'metadata' => [],
+        ];
     }
 
     /**
@@ -55,7 +72,7 @@ class JudgeResultNotification extends Notification
         ];
     }
 
-     public function toSms($notifiable): ?string
+    public function toSms($notifiable): ?string
     {
         return $this->message;
     }

@@ -2,12 +2,15 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\DigestableNotification;
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class RemoveProjectNotification extends Notification
+class RemoveProjectNotification extends Notification 
+implements ShouldQueue, HasNotificationCategory,DigestableNotification
 {
     use Queueable;
 
@@ -17,6 +20,21 @@ class RemoveProjectNotification extends Notification
     public function __construct(protected string $message)
     {
         //
+    }
+
+    public function category(): string
+    {
+        return 'proposal_status';
+    }
+
+     public function toDigest($notifiable): array
+    {
+        return [
+            'subject' => 'حذف پروژه توسط ادمین',
+            'message' => $this->message,
+            'action_url' => null,
+            'metadata' => [],
+        ];
     }
 
     /**

@@ -2,12 +2,13 @@
 
 namespace App\Notifications;
 
+use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class WithDrawalChangeNotification extends Notification
+class WithDrawalChangeNotification extends Notification implements ShouldQueue, HasNotificationCategory
 {
     use Queueable;
     private $message;
@@ -17,6 +18,11 @@ class WithDrawalChangeNotification extends Notification
     public function __construct($message)
     {
         $this->message = $message;
+    }
+
+    public function category(): string
+    {
+        return 'payments';
     }
 
     /**
@@ -35,9 +41,9 @@ class WithDrawalChangeNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+            ->line('The introduction to the notification.')
+            ->action('Notification Action', url('/'))
+            ->line('Thank you for using our application!');
     }
 
     /**
@@ -47,7 +53,7 @@ class WithDrawalChangeNotification extends Notification
      */
     public function toArray(object $notifiable): array
     {
-         date_default_timezone_set('Asia/Tehran');
+        date_default_timezone_set('Asia/Tehran');
         return [
             'message' => $this->message,
             'created_at' => date('Y-m-d H:i:s'),

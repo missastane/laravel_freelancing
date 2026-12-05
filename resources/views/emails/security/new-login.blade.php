@@ -1,59 +1,97 @@
-<!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }}">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ __('emails.security.new_login.title') }}</title>
-</head>
-<body style="margin: 0; padding: 24px; background-color: #f4f4f4; font-family: Tahoma, Arial, sans-serif; direction: {{ app()->getLocale() === 'fa' ? 'rtl' : 'ltr' }};">
 
-    <div style="max-width: 600px; margin: 0 auto; padding: 32px; background-color: #ffffff; border-radius: 8px;">
+@extends('emails.layouts.app')
 
-        <h2 style="margin-top: 0; color: #333333;">
-            {{ __('emails.security.new_login.title') }}
-        </h2>
+@php
+    $locale = $locale ?? app()->getLocale();
 
-        <p style="color: #555555; line-height: 1.8;">
-            {{ __('emails.security.new_login.greeting', ['name' => $name]) }}
-        </p>
+    $translation = fn ($key, $replace = []) =>
+        __('emails.security.new_login.' . $key, $replace, $locale);
+@endphp
 
-        <p style="color: #555555; line-height: 1.8;">
-            {{ __('emails.security.new_login.description') }}
-        </p>
+@section('title', $translation('title'))
 
-        <div style="margin: 24px 0; padding: 16px; background-color: #f8f8f8; border-radius: 6px;">
+@section('preheader')
+    {{ $translation('description') }}
+@endsection
 
-            <p style="margin: 8px 0;">
-                <strong>{{ __('emails.security.new_login.date') }}:</strong>
+@section('content')
+    <h2 class="email-title">
+        {{ $translation('title') }}
+    </h2>
+
+    <p class="email-text">
+        {{ $translation('greeting', ['name' => $name]) }}
+    </p>
+
+    <p class="email-text">
+        {{ $translation('description') }}
+    </p>
+
+    <table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        class="details-box"
+        dir="{{ $locale === 'fa' ? 'rtl' : 'ltr' }}"
+    >
+        <tr>
+            <td class="detail-label" width="38%">
+                {{ $translation('date') }}
+            </td>
+            <td class="detail-value">
                 {{ $logged_in_at }}
-            </p>
+            </td>
+        </tr>
 
-            <p style="margin: 8px 0;">
-                <strong>{{ __('emails.security.new_login.ip_address') }}:</strong>
-                {{ $ip_address ?: __('emails.security.new_login.unknown') }}
-            </p>
+        <tr>
+            <td class="detail-label">
+                {{ $translation('ip_address') }}
+            </td>
+            <td class="detail-value" dir="ltr">
+                {{ $ip_address ?: $translation('unknown') }}
+            </td>
+        </tr>
 
-            <p style="margin: 8px 0;">
-                <strong>{{ __('emails.security.new_login.device') }}:</strong>
-                {{ $device ?: __('emails.security.new_login.unknown') }}
-            </p>
+        <tr>
+            <td class="detail-label">
+                {{ $translation('device') }}
+            </td>
+            <td class="detail-value" dir="ltr">
+                {{ $device ?: $translation('unknown') }}
+            </td>
+        </tr>
 
-            <p style="margin: 8px 0;">
-                <strong>{{ __('emails.security.new_login.client_type') }}:</strong>
-                {{ __('emails.security.new_login.clients.' . $client_type) }}
-            </p>
+        <tr>
+            <td class="detail-label">
+                {{ $translation('client_type') }}
+            </td>
+            <td class="detail-value">
+                {{ $translation('clients.' . $client_type) }}
+            </td>
+        </tr>
+    </table>
 
-        </div>
+    <table
+        role="presentation"
+        width="100%"
+        cellpadding="0"
+        cellspacing="0"
+        border="0"
+        class="warning-box"
+        style="margin-top:25px;"
+    >
+        <tr>
+            <td>
+                <p style="color:#7c2d12;font-size:14px;line-height:1.9;margin:0;">
+                    {{ $translation('warning') }}
+                </p>
+            </td>
+        </tr>
+    </table>
 
-        <p style="color: #555555; line-height: 1.8;">
-            {{ __('emails.security.new_login.warning') }}
-        </p>
-
-        <p style="color: #555555; line-height: 1.8;">
-            {{ __('emails.security.new_login.closing') }}
-        </p>
-
-    </div>
-
-</body>
-</html>
+    <p class="muted-text" style="margin-top:25px;">
+        {{ $translation('closing') }}
+    </p>
+@endsection
