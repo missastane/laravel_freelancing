@@ -74,7 +74,9 @@ return [
   'user_notification_settings_updated' => 'تنظیمات اعلان‌ها با موفقیت به‌روزرسانی شد.',
   'user_notification_category_settings_retrieved' => 'تنظیمات دسته‌بندی اعلان‌ها با موفقیت دریافت شد.',
   'user_notification_category_settings_updated' => 'تنظیمات دسته‌بندی اعلان‌ها با موفقیت به‌روزرسانی شد.',
-
+  'privacy_settings_retrieved' => 'تنظیمات حریم خصوصی با موفقیت دریافت شد.',
+  'privacy_settings_updated' => 'تنظیمات حریم خصوصی با موفقیت به‌روزرسانی شد.',
+  
 
 
 

@@ -58,7 +58,8 @@ return [
     "auth_session_invalid" => "The authentication session is invalid.",
     "auth_session_expired_or_revoked" => "This session has expired or been revoked. Please log in again.",
     'auth_session_not_found' => 'The requested session was not found or is no longer active.',
+    'role_settings.array' => 'The provided role settings contain invalid fields.',
 
-    
+
 
 ];

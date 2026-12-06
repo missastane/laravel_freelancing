@@ -8382,6 +8382,134 @@
                 ]
             }
         },
+        "/api/profile/privacy-settings": {
+            "get": {
+                "tags": [
+                    "Profile",
+                    "Privacy Settings"
+                ],
+                "summary": "Retrieve user privacy settings",
+                "description": "Retrieve the authenticated user's privacy settings, including shared privacy preferences and role-specific profile visibility settings. If no settings records exist, default settings will be created and returned based on the user's active role.",
+                "operationId": "cb3fc703635040f36ef119fb9c8672f5",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Privacy settings retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserPrivacySetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Profile",
+                    "Privacy Settings"
+                ],
+                "summary": "Update user privacy settings",
+                "description": "Update the authenticated user's shared privacy preferences and role-specific settings based on the user's active role. Only the provided settings will be updated. Role-specific fields that do not apply to the active role will be ignored.",
+                "operationId": "c5405c11fc59c7d68b4deae1a0e1c186",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserPrivacySetting"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Privacy settings updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserPrivacySetting"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated, or the current authentication session is invalid, expired, or revoked.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. The provided privacy settings contain invalid values or fields.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/change-locale": {
             "patch": {
                 "tags": [
@@ -8675,6 +8803,70 @@
                             2,
                             3
                         ]
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateUserPrivacySetting": {
+                "properties": {
+                    "shared": {
+                        "properties": {
+                            "show_online_status": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_last_seen": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "who_can_message": {
+                                "type": "string",
+                                "example": "everyone",
+                                "enum": [
+                                    "everyone",
+                                    "nobody"
+                                ]
+                            },
+                            "allow_attachments": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_reviews": {
+                                "type": "boolean",
+                                "example": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "role_settings": {
+                        "properties": {
+                            "profile_visibility": {
+                                "type": "string",
+                                "example": "public",
+                                "enum": [
+                                    "public",
+                                    "platform",
+                                    "private"
+                                ]
+                            },
+                            "allow_search_indexing": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_hourly_rate": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_availability": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_company_profile": {
+                                "type": "boolean",
+                                "example": true
+                            }
+                        },
+                        "type": "object"
                     }
                 },
                 "type": "object"
@@ -9946,6 +10138,78 @@
                     }
                 },
                 "type": "object"
+            },
+            "UserPrivacySetting": {
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "example": "freelancer"
+                    },
+                    "shared": {
+                        "properties": {
+                            "show_online_status": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_last_seen": {
+                                "type": "boolean",
+                                "example": false
+                            },
+                            "who_can_message": {
+                                "type": "string",
+                                "example": "everyone",
+                                "enum": [
+                                    "everyone",
+                                    "nobody"
+                                ]
+                            },
+                            "allow_attachments": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_reviews": {
+                                "type": "boolean",
+                                "example": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "role_settings": {
+                        "properties": {
+                            "profile_visibility": {
+                                "type": "string",
+                                "example": "public",
+                                "nullable": true,
+                                "enum": [
+                                    "public",
+                                    "platform",
+                                    "private"
+                                ]
+                            },
+                            "allow_search_indexing": {
+                                "type": "boolean",
+                                "example": true
+                            },
+                            "show_hourly_rate": {
+                                "type": "boolean",
+                                "example": true,
+                                "nullable": true
+                            },
+                            "show_availability": {
+                                "type": "boolean",
+                                "example": true,
+                                "nullable": true
+                            },
+                            "show_company_profile": {
+                                "type": "boolean",
+                                "example": null,
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                },
+                "type": "object"
             }
         },
         "parameters": {
@@ -10059,6 +10323,10 @@
         {
             "name": "Notification Settings",
             "description": "Notification Settings"
+        },
+        {
+            "name": "Privacy Settings",
+            "description": "Privacy Settings"
         }
     ]
 }

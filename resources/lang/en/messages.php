@@ -74,6 +74,8 @@ return [
    'user_notification_settings_updated' => 'Notification settings updated successfully.',
    'user_notification_category_settings_retrieved' => 'Notification category settings retrieved successfully.',
    'user_notification_category_settings_updated' => 'Notification category settings updated successfully.',
+   'privacy_settings_retrieved' => 'Privacy settings retrieved successfully.',
+   'privacy_settings_updated' => 'Privacy settings updated successfully.',
 
 
 

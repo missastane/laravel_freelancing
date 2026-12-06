@@ -2,7 +2,6 @@
 
 namespace App\Models\User;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Models\Market\Conversation;
 use App\Models\Market\FinalFile;
 use App\Models\Market\Message;
@@ -224,6 +223,16 @@ class User extends Authenticatable implements JWTSubject
     public function deferredNotifications(): HasMany
     {
         return $this->hasMany(DeferredNotification::class);
+    }
+
+    public function privacySettings(): HasOne
+    {
+        return $this->hasOne(UserPrivacySetting::class);
+    }
+
+    public function rolePrivacySettings(): HasMany
+    {
+        return $this->hasMany(UserRolePrivacySetting::class);
     }
 
     public function messages()

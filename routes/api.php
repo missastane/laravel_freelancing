@@ -61,6 +61,7 @@ use App\Http\Controllers\Api\Auth\TrustedDeviceController;
 use App\Http\Controllers\Api\Public\UserLoginAlertSettingController;
 use App\Http\Controllers\Api\Public\UserNotificationCategorySettingController;
 use App\Http\Controllers\Api\Public\UserNotificationSettingController;
+use App\Http\Controllers\Api\Public\UserPrivacySettingController;
 use App\Http\Controllers\LocaleController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -372,6 +373,13 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::prefix('/notification-category-settings')
             ->controller(UserNotificationCategorySettingController::class)
+            ->group(function () {
+                Route::get('/', 'show');
+                Route::patch('/', 'update');
+            });
+
+        Route::prefix('/privacy-settings')
+            ->controller(UserPrivacySettingController::class)
             ->group(function () {
                 Route::get('/', 'show');
                 Route::patch('/', 'update');
