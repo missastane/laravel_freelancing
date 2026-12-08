@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Api\Auth;
-use App\Http\Services\Auth\TrustedDeviceService;
+use App\Http\Controllers\Concerns\HandlesAuthResponse;
 use OpenApi\Attributes as OA;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\AuthRequest;
@@ -51,7 +51,7 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 class AuthController extends Controller
 {
     use ApiResponseTrait;
-
+    use HandlesAuthResponse;
 
     public function __construct(protected UserService $userService)
     {
@@ -275,6 +275,7 @@ class AuthController extends Controller
             $data['client_type'] = $data['client_type'] ?? 'web';
             $data['ip_address'] = $request->ip();
             $data['user_agent'] = $request->userAgent();
+
             $data['trusted_device_token'] = $data['client_type'] === 'mobile'
                 ? ($data['trusted_device_token'] ?? null)
                 : $request->cookie('trusted_device');
@@ -282,7 +283,10 @@ class AuthController extends Controller
             $result = $this->userService->loginUser($data);
 
             if (!$result['status']) {
-                return $this->error($result['message'], $result['code']);
+                return $this->error(
+                    $result['message'],
+                    $result['code']
+                );
             }
 
             $responseData = $result['data'];
@@ -296,63 +300,13 @@ class AuthController extends Controller
                 );
             }
 
-            // Mobile clients receive the refresh token in JSON.
-            if ($data['client_type'] === 'mobile') {
-                return $this->success(
-                    $responseData,
-                    $result['message'],
-                    $result['code']
-                );
-            }
-
-            // Web clients receive the refresh token through an HttpOnly cookie.
-            $refreshToken = $responseData['refresh_token'];
-            unset($responseData['refresh_token']);
-
-            $response = $this->success(
+            return $this->authenticatedResponse(
                 $responseData,
                 $result['message'],
-                $result['code']
+                $result['code'],
+                $data['client_type'],
+                (bool) ($data['remember_me'] ?? false)
             );
-
-            $rememberMe = (bool) ($data['remember_me'] ?? false);
-
-            $cookieMinutes = $rememberMe
-                ? 30 * 24 * 60
-                : null;
-
-            // Generate a signed CSRF token.
-            $csrfToken = app(\App\Support\CsrfToken::class)->generate();
-
-            // Refresh token cookie: HttpOnly.
-            $refreshCookie = cookie(
-                'refresh_token',
-                $refreshToken,
-                $cookieMinutes,
-                '/',
-                null,
-                (bool) config('session.secure'),
-                true,
-                false,
-                config('session.same_site', 'lax')
-            );
-
-            // CSRF cookie: accessible to JavaScript.
-            $csrfCookie = cookie(
-                'XSRF-TOKEN',
-                $csrfToken,
-                $cookieMinutes,
-                '/',
-                null,
-                (bool) config('session.secure'),
-                false,
-                false,
-                config('session.same_site', 'lax')
-            );
-
-            return $response
-                ->withCookie($refreshCookie)
-                ->withCookie($csrfCookie);
 
         } catch (Exception $e) {
             return $this->error($e->getMessage());
@@ -493,19 +447,21 @@ class AuthController extends Controller
     public function verifyTwoFactorLogin(TwoFactorLoginRequest $request)
     {
         try {
+            $data = $request->validated();
+
             $result = $this->userService->completeTwoFactorLogin(
-                $request->validated()['challenge_token'],
-                $request->validated()['code'],
+                $data['challenge_token'],
+                $data['code'],
                 $request->boolean('trust_device'),
                 $request->userAgent(),
                 $request->ip(),
-                $request->validated()['device_name'] ?? null
+                $data['device_name'] ?? null
             );
 
             if (!$result['status']) {
                 return $this->error(
                     $result['message'],
-                    $result['code'],
+                    $result['code']
                 );
             }
 
@@ -522,74 +478,14 @@ class AuthController extends Controller
                 $responseData['trusted_device_token']
             );
 
-            // Mobile clients receive the refresh token in JSON.
-            if ($clientType === 'mobile') {
-                return $this->success(
-                    $responseData,
-                    $result['message'],
-                    $result['code']
-                );
-            }
-
-            // Web clients receive the refresh token through an HttpOnly cookie.
-            $refreshToken = $responseData['refresh_token'];
-            unset($responseData['refresh_token']);
-
-            $response = $this->success(
+            return $this->authenticatedResponse(
                 $responseData,
                 $result['message'],
-                $result['code']
+                $result['code'],
+                $clientType,
+                $rememberMe,
+                $trustedDeviceToken
             );
-
-            $cookieMinutes = $rememberMe
-                ? 30 * 24 * 60
-                : null;
-
-            $csrfToken = app(\App\Support\CsrfToken::class)->generate();
-
-            $refreshCookie = cookie(
-                'refresh_token',
-                $refreshToken,
-                $cookieMinutes,
-                '/',
-                null,
-                (bool) config('session.secure'),
-                true,
-                false,
-                config('session.same_site', 'lax')
-            );
-
-            $csrfCookie = cookie(
-                'XSRF-TOKEN',
-                $csrfToken,
-                $cookieMinutes,
-                '/',
-                null,
-                (bool) config('session.secure'),
-                false,
-                false,
-                config('session.same_site', 'lax')
-            );
-
-            if ($trustedDeviceToken) {
-                $trustedDeviceCookie = cookie(
-                    'trusted_device',
-                    $trustedDeviceToken,
-                    TrustedDeviceService::TRUST_DURATION_DAYS * 24 * 60,
-                    '/',
-                    null,
-                    (bool) config('session.secure'),
-                    true,
-                    false,
-                    config('session.same_site', 'lax')
-                );
-
-                $response = $response->withCookie($trustedDeviceCookie);
-            }
-
-            return $response
-                ->withCookie($refreshCookie)
-                ->withCookie($csrfCookie);
 
         } catch (Exception $e) {
             return $this->error($e->getMessage());

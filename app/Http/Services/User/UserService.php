@@ -3,6 +3,7 @@
 namespace App\Http\Services\User;
 
 use App\Events\TwoFactorLoginAttemptsExceeded;
+use App\Http\Services\Auth\OAuthService;
 use App\Http\Services\Auth\RefreshTokenService;
 use App\Http\Services\Auth\TrustedDeviceService;
 use App\Jobs\ResetPasswordJob;
@@ -23,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use App\Http\Services\Auth\LoginChallengeService;
 use App\Http\Services\Auth\TwoFactorService;
@@ -36,7 +38,9 @@ class UserService
         protected RefreshTokenService $refreshTokenService,
         protected LoginChallengeService $loginChallengeService,
         protected TwoFactorService $twoFactorService,
-        protected TrustedDeviceService $trustedDeviceService
+        protected TrustedDeviceService $trustedDeviceService,
+        protected OAuthService $oauthService,
+        protected SocialAccountService $socialAccountService
     ) {
     }
 
@@ -71,18 +75,86 @@ class UserService
         return $user;
     }
 
-    public function loginUser(array $data): array
+    public function registerOAuthUser(string $registrationToken, int $role): User
     {
-        $user = $this->userRepository->findByEmail($data['email']);
-
-        if (!$user || !Hash::check($data['password'], $user->password)) {
-            return [
-                'status' => false,
-                'message' => __('auth.failed'),
-                'code' => 401,
-            ];
+        if (!in_array($role, [1, 2], true)) {
+            throw ValidationException::withMessages([
+                'role' => [__('errors.oauth_invalid_role')],
+            ]);
         }
 
+        $oauthData = $this->oauthService->consumeRegistrationToken(
+            $registrationToken
+        );
+
+        if (!$oauthData) {
+            throw ValidationException::withMessages([
+                'registration_token' => [
+                    __('errors.oauth_registration_token_invalid'),
+                ],
+            ]);
+        }
+
+        return DB::transaction(function () use ($oauthData, $role) {
+            // Recheck identity and email to prevent duplicate registration.
+            if (
+                User::query()
+                    ->where('email', $oauthData['email'])
+                    ->exists()
+            ) {
+                throw ValidationException::withMessages([
+                    'email' => [__('errors.oauth_email_already_registered')],
+                ]);
+            }
+
+            if (
+                $this->socialAccountService->findByProviderIdentity(
+                    $oauthData['provider'],
+                    $oauthData['provider_user_id']
+                )
+            ) {
+                throw ValidationException::withMessages([
+                    'registration_token' => [
+                        __('errors.oauth_account_already_connected'),
+                    ],
+                ]);
+            }
+
+            $activeRole = $role === 1 ? 'employer' : 'freelancer';
+
+            $user = $this->userRepository->create([
+                'username' => Str::random(16),
+                'user_type' => 1,
+                'email' => $oauthData['email'],
+                'active_role' => $activeRole,
+                'password' => Hash::make(bin2hex(random_bytes(64))),
+                'email_verified_at' => now(),
+            ]);
+
+            $this->roleRepository->firstOrCreate($activeRole);
+            $user->assignRole($activeRole);
+
+            $this->walletRepository->create([
+                'user_id' => $user->id,
+                'balance' => 0,
+                'locked_balance' => 0,
+                'currency' => 1,
+            ]);
+
+            $this->socialAccountService->connect($user, [
+                'provider' => $oauthData['provider'],
+                'provider_user_id' => $oauthData['provider_user_id'],
+                'provider_email' => $oauthData['email'],
+                'provider_name' => $oauthData['name'],
+                'avatar' => $oauthData['avatar'],
+            ]);
+
+            return $user;
+        });
+    }
+
+    public function authenticateUser(User $user, array $data): array
+    {
         $clientType = $data['client_type'] ?? 'web';
         $rememberMe = (bool) ($data['remember_me'] ?? false);
 
@@ -94,13 +166,11 @@ class UserService
             ];
         }
 
-        // Check whether the current device is trusted.
         $trustedDevice = $this->trustedDeviceService->validate(
             $user,
             $data['trusted_device_token'] ?? ''
         );
 
-        // Require 2FA if enabled and the current device is not trusted.
         if ($user->twoFactorAuth?->isEnabled() && !$trustedDevice) {
             $challengeToken = $this->loginChallengeService->create(
                 user: $user,
@@ -122,7 +192,21 @@ class UserService
             ];
         }
 
-        // Create session and refresh token.
+        return $this->createAuthenticatedSession(
+            $user,
+            $data,
+            (bool) $trustedDevice
+        );
+    }
+
+    private function createAuthenticatedSession(
+        User $user,
+        array $data,
+        bool $trustedDevice
+    ): array {
+        $clientType = $data['client_type'] ?? 'web';
+        $rememberMe = (bool) ($data['remember_me'] ?? false);
+
         $sessionData = $this->refreshTokenService->createSession(
             $user,
             $clientType,
@@ -135,7 +219,6 @@ class UserService
             'sid' => $sessionData['session']->id,
         ])->fromUser($user);
 
-        // Send login alert for untrusted devices.
         if (!$trustedDevice) {
             $user->notify(
                 new NewLoginNotification([
@@ -159,6 +242,21 @@ class UserService
             ],
             'code' => 200,
         ];
+    }
+
+    public function loginUser(array $data): array
+    {
+        $user = $this->userRepository->findByEmail($data['email']);
+
+        if (!$user || !Hash::check($data['password'], $user->password)) {
+            return [
+                'status' => false,
+                'message' => __('auth.failed'),
+                'code' => 401,
+            ];
+        }
+
+        return $this->authenticateUser($user, $data);
     }
 
     /**
@@ -269,7 +367,7 @@ class UserService
         if ($trustDevice) {
             $trustedDeviceData = $this->trustedDeviceService->create(
                 user: $user,
-                deviceName: $deviceName !== null
+                deviceName: filled($deviceName)
                 ? trim($deviceName)
                 : null,
                 userAgent: $userAgent,
@@ -281,44 +379,23 @@ class UserService
         }
 
         // Create the authentication session and refresh token.
-        $sessionData = $this->refreshTokenService->createSession(
-            user: $user,
-            clientType: $challenge['client_type'],
-            rememberMe: $challenge['remember_me'],
-            ipAddress: $challenge['ip_address'],
-            userAgent: $challenge['user_agent']
-        );
-
-        // Generate an access token linked to this session.
-        $token = JWTAuth::claims([
-            'sid' => $sessionData['session']->id,
-        ])->fromUser($user);
-
-        // Send login alert for untrusted devices.
-        if (!$isTrustedDevice) {
-            $user->notify(new NewLoginNotification([
-                'ip_address' => $challenge['ip_address'] ?? null,
-                'user_agent' => $challenge['user_agent'] ?? null,
-                'client_type' => $challenge['client_type'] ?? 'web',
-            ]));
-        }
-
-        return [
-            'status' => true,
-            'message' => __('messages.login_success', [
-                'user' => $user->full_name,
-            ]),
-            'data' => [
-                'access_token' => $token,
-                'token_type' => 'bearer',
-                'expires_in' => JWTAuth::factory()->getTTL() * 60,
-                'refresh_token' => $sessionData['refresh_token'],
+        $authResult = $this->createAuthenticatedSession(
+            $user,
+            [
                 'client_type' => $challenge['client_type'],
                 'remember_me' => $challenge['remember_me'],
-                'trusted_device_token' => $trustedDeviceToken,
+                'ip_address' => $challenge['ip_address'],
+                'user_agent' => $challenge['user_agent'],
             ],
-            'code' => 200,
-        ];
+            $isTrustedDevice
+        );
+
+        // Preserve additional data required by the 2FA controller.
+        $authResult['data']['client_type'] = $challenge['client_type'];
+        $authResult['data']['remember_me'] = $challenge['remember_me'];
+        $authResult['data']['trusted_device_token'] = $trustedDeviceToken;
+
+        return $authResult;
     }
 
     public function logoutUser(): void

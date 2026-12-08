@@ -6,7 +6,7 @@ use App\Models\User\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 use Tymon\JWTAuth\Facades\JWTAuth;
-
+use App\Http\Services\Auth\RefreshTokenService;
 class TwoFactorTest extends TestCase
 {
     use RefreshDatabase;
@@ -15,7 +15,17 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup');
 
         $response->assertStatus(200)
@@ -37,6 +47,7 @@ class TwoFactorTest extends TestCase
         ]);
 
         $this->assertNotEmpty($response->json('data.secret'));
+
         $this->assertStringStartsWith(
             'otpauth://totp/',
             $response->json('data.otpauth_url')
@@ -60,7 +71,17 @@ class TwoFactorTest extends TestCase
             'setup_expires_at' => null,
         ]);
 
-        $response = $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup');
 
         $response->assertStatus(409)
@@ -76,8 +97,18 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         // Start the two-factor setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
@@ -91,7 +122,7 @@ class TwoFactorTest extends TestCase
         $code = $google2fa->getCurrentOtp($twoFactorAuth->secret);
 
         // Confirm the setup.
-        $response = $this->actingAs($user, 'api')
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => $code,
             ]);
@@ -128,11 +159,23 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        // Start the two-factor setup.
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
-        $response = $this->actingAs($user, 'api')
+        // Confirm with an invalid code.
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => '000000',
             ]);
@@ -155,7 +198,18 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        // Start the two-factor setup.
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
@@ -166,7 +220,8 @@ class TwoFactorTest extends TestCase
         // Move time beyond the 10-minute setup expiration.
         $this->travel(11)->minutes();
 
-        $response = $this->actingAs($user, 'api')
+        // Confirm after expiration.
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => '123456',
             ]);
@@ -188,7 +243,17 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => '123456',
             ]);
@@ -207,7 +272,18 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        // Start the two-factor setup.
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
@@ -219,7 +295,7 @@ class TwoFactorTest extends TestCase
         ];
 
         foreach ($invalidCodes as $code) {
-            $response = $this->actingAs($user, 'api')
+            $response = $this->withToken($token)
                 ->postJson('/api/auth/two-factor/confirm', [
                     'code' => $code,
                 ]);
@@ -242,8 +318,18 @@ class TwoFactorTest extends TestCase
             'password' => bcrypt('123Ss!45678'),
         ]);
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         // Start two-factor setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
@@ -255,7 +341,7 @@ class TwoFactorTest extends TestCase
         $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
         $setupCode = $google2fa->getCurrentOtp($twoFactorAuth->secret);
 
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => $setupCode,
             ])
@@ -264,7 +350,7 @@ class TwoFactorTest extends TestCase
         $twoFactorAuth->refresh();
 
         // Mock a newer valid TOTP counter for the disable request.
-        $google2faMock = $this->mock(
+        $this->mock(
             \PragmaRX\Google2FA\Google2FA::class,
             function ($mock) {
                 $mock->shouldReceive('verifyKeyNewer')
@@ -273,7 +359,7 @@ class TwoFactorTest extends TestCase
             }
         );
 
-        $response = $this->actingAs($user, 'api')
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/disable', [
                 'password' => '123Ss!45678',
                 'code' => '654321',
@@ -299,18 +385,30 @@ class TwoFactorTest extends TestCase
             'password' => bcrypt('123Ss!45678'),
         ]);
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         // Start two-factor setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
         $twoFactorAuth = $user->twoFactorAuth()->first();
 
+        $this->assertNotNull($twoFactorAuth);
+
         $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
         $setupCode = $google2fa->getCurrentOtp($twoFactorAuth->secret);
 
         // Confirm setup and retrieve recovery codes.
-        $confirmResponse = $this->actingAs($user, 'api')
+        $confirmResponse = $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => $setupCode,
             ]);
@@ -322,7 +420,7 @@ class TwoFactorTest extends TestCase
         $this->assertNotEmpty($recoveryCode);
 
         // Disable using a recovery code instead of a TOTP code.
-        $response = $this->actingAs($user, 'api')
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/disable', [
                 'password' => '123Ss!45678',
                 'code' => $recoveryCode,
@@ -348,25 +446,37 @@ class TwoFactorTest extends TestCase
             'password' => bcrypt('123Ss!45678'),
         ]);
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         // Start two-factor setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
         $twoFactorAuth = $user->twoFactorAuth()->first();
 
+        $this->assertNotNull($twoFactorAuth);
+
         $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
         $setupCode = $google2fa->getCurrentOtp($twoFactorAuth->secret);
 
         // Confirm setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => $setupCode,
             ])
             ->assertStatus(200);
 
         // Attempt to disable using an incorrect password.
-        $response = $this->actingAs($user, 'api')
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/disable', [
                 'password' => 'WrongPassword!123',
                 'code' => '123456',
@@ -393,25 +503,37 @@ class TwoFactorTest extends TestCase
             'password' => bcrypt('123Ss!45678'),
         ]);
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         // Start two-factor setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/setup')
             ->assertStatus(200);
 
         $twoFactorAuth = $user->twoFactorAuth()->first();
 
+        $this->assertNotNull($twoFactorAuth);
+
         $google2fa = app(\PragmaRX\Google2FA\Google2FA::class);
         $setupCode = $google2fa->getCurrentOtp($twoFactorAuth->secret);
 
         // Confirm setup.
-        $this->actingAs($user, 'api')
+        $this->withToken($token)
             ->postJson('/api/auth/two-factor/confirm', [
                 'code' => $setupCode,
             ])
             ->assertStatus(200);
 
         // Attempt to disable using an invalid code.
-        $response = $this->actingAs($user, 'api')
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/disable', [
                 'password' => '123Ss!45678',
                 'code' => 'INVALID123',
@@ -443,7 +565,17 @@ class TwoFactorTest extends TestCase
             'password' => bcrypt('123Ss!45678'),
         ]);
 
-        $response = $this->actingAs($user, 'api')
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
+        $response = $this->withToken($token)
             ->postJson('/api/auth/two-factor/disable', [
                 'password' => '123Ss!45678',
                 'code' => '123456',
@@ -463,6 +595,16 @@ class TwoFactorTest extends TestCase
     {
         $user = User::factory()->create();
 
+        $sessionData = app(RefreshTokenService::class)->createSession(
+            user: $user,
+            clientType: 'web',
+            rememberMe: false,
+        );
+
+        $token = JWTAuth::claims([
+            'sid' => $sessionData['session']->id,
+        ])->fromUser($user);
+
         $invalidPayloads = [
             [],
             ['password' => '123Ss!45678'],
@@ -471,7 +613,7 @@ class TwoFactorTest extends TestCase
         ];
 
         foreach ($invalidPayloads as $payload) {
-            $response = $this->actingAs($user, 'api')
+            $response = $this->withToken($token)
                 ->postJson('/api/auth/two-factor/disable', $payload);
 
             $response->assertStatus(422);

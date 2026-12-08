@@ -6048,6 +6048,683 @@
                 }
             }
         },
+        "/api/auth/oauth/google/redirect": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Redirect to Google OAuth",
+                "description": "Generate a Google OAuth authorization URL. Both web and mobile clients must provide a valid PKCE code challenge. Web clients receive an HttpOnly OAuth state cookie that is sent back during the callback, while mobile clients do not receive a state cookie.",
+                "operationId": "e418eb8719bb0cca839df9a7931eca5b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "client_type",
+                        "in": "query",
+                        "description": "Client type initiating the OAuth flow.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "web",
+                                "mobile"
+                            ]
+                        },
+                        "example": "web"
+                    },
+                    {
+                        "name": "code_challenge",
+                        "in": "query",
+                        "description": "A Base64URL-encoded SHA-256 PKCE code challenge required for both web and mobile clients. Must consist of exactly 43 characters.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{43}$",
+                            "maxLength": 43,
+                            "minLength": 43
+                        },
+                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Google OAuth authorization URL generated successfully.",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "Web clients receive an HttpOnly OAuth state cookie. This cookie is scoped to the Google OAuth callback path and expires after 5 minutes. Mobile clients do not receive this cookie.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "url": {
+                                                            "description": "Google OAuth authorization URL. The client must redirect the user to this URL.",
+                                                            "type": "string",
+                                                            "format": "uri",
+                                                            "example": "https://accounts.google.com/o/oauth2/auth?..."
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error. Missing or invalid client type or PKCE code challenge.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/oauth/google/callback": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Handle Google OAuth Callback",
+                "description": "Handle the authorization response returned by Google. The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the redirect step. Both web and mobile clients receive a one-time handoff code instead of authentication tokens directly. Web clients are redirected to the frontend OAuth callback page, while mobile clients are redirected to the configured application deep link. The client must exchange the handoff code using the previously generated PKCE code verifier. Existing users are authenticated automatically or receive a two-factor challenge. New users receive a registration token and must select their account role before completing registration.",
+                "operationId": "538b42465e5fd1d791f9e1e13441630b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "description": "OAuth state returned by Google. Must match the state generated during the redirect step.",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO"
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "Authorization code returned by Google. Required for a successful authorization callback. Google may return an error instead.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "4/0Ab..."
+                    },
+                    {
+                        "name": "error",
+                        "in": "query",
+                        "description": "OAuth error returned by Google when the user denies authorization or the authorization request fails.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "access_denied"
+                    },
+                    {
+                        "name": "trusted_device",
+                        "in": "cookie",
+                        "description": "Existing trusted-device credential. Used only by web clients during authentication.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "trusted_device_token_value"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "OAuth callback completed successfully. Both web and mobile clients receive a redirect containing a one-time handoff code. No authentication tokens are returned directly.",
+                        "headers": {
+                            "Location": {
+                                "description": "Web: frontend OAuth callback URL containing the handoff code. Mobile: configured application deep link containing the handoff code.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "http://localhost:5173/auth/oauth/callback?code=one_time_handoff_code"
+                                }
+                            },
+                            "Set-Cookie": {
+                                "description": "For web clients, the OAuth state cookie is expired. Authentication cookies are not issued by this endpoint.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid OAuth state or authorization denied by the user.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Google OAuth authentication failed or authentication could not be completed.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Google returned invalid or unverified user information.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/oauth/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Complete Google OAuth Registration",
+                "description": "Complete registration for a new user who authenticated through Google OAuth. The registration token is obtained from the Google OAuth callback and is valid for 10 minutes and single use. The user must select an account role: employer (1) or freelancer (2). After successful registration, an authentication session is created automatically. The remember-me option is disabled for newly registered users. If two-factor authentication is enabled, a temporary login challenge is returned instead of issuing authentication tokens.",
+                "operationId": "bfa27b4037ec5cd1c411896bb075afeb",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "trusted_device",
+                        "in": "cookie",
+                        "description": "Existing trusted-device credential. Used only by web clients. Mobile clients must provide this credential through the request body.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "trusted_device_token_value"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "registration_token",
+                                    "role",
+                                    "client_type"
+                                ],
+                                "properties": {
+                                    "registration_token": {
+                                        "description": "Temporary single-use registration token returned by the Google OAuth callback. Expires after 10 minutes.",
+                                        "type": "string",
+                                        "example": "random_registration_token"
+                                    },
+                                    "role": {
+                                        "description": "Selected account role. 1 = employer, 2 = freelancer.",
+                                        "type": "integer",
+                                        "example": 2,
+                                        "enum": [
+                                            1,
+                                            2
+                                        ]
+                                    },
+                                    "client_type": {
+                                        "description": "Client type completing the registration.",
+                                        "type": "string",
+                                        "example": "web",
+                                        "enum": [
+                                            "web",
+                                            "mobile"
+                                        ]
+                                    },
+                                    "trusted_device_token": {
+                                        "description": "Trusted-device credential. Used only by mobile clients. Web clients send this credential through the HttpOnly trusted_device cookie.",
+                                        "type": "string",
+                                        "example": "trusted_device_token_value",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Registration and authentication completed successfully, or two-factor authentication is required.",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "For successful web authentication, refresh_token (HttpOnly) and XSRF-TOKEN cookies are issued. Mobile clients receive tokens in JSON. No authentication cookies or tokens are issued when a two-factor challenge is required.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "oneOf": [
+                                        {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SuccessResponse"
+                                                },
+                                                {
+                                                    "properties": {
+                                                        "data": {
+                                                            "properties": {
+                                                                "access_token": {
+                                                                    "description": "JWT access token.",
+                                                                    "type": "string",
+                                                                    "example": "eyJ0eXAiOiJK..."
+                                                                },
+                                                                "token_type": {
+                                                                    "type": "string",
+                                                                    "example": "bearer"
+                                                                },
+                                                                "expires_in": {
+                                                                    "description": "Access token lifetime in seconds.",
+                                                                    "type": "integer",
+                                                                    "example": 3600
+                                                                },
+                                                                "refresh_token": {
+                                                                    "description": "Returned only to mobile clients. Web clients receive the refresh token through an HttpOnly cookie.",
+                                                                    "type": "string",
+                                                                    "example": "random_refresh_token_value"
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/SuccessResponse"
+                                                },
+                                                {
+                                                    "properties": {
+                                                        "data": {
+                                                            "properties": {
+                                                                "requires_two_factor": {
+                                                                    "type": "boolean",
+                                                                    "example": true
+                                                                },
+                                                                "challenge_token": {
+                                                                    "description": "Temporary token required to complete two-factor authentication.",
+                                                                    "type": "string",
+                                                                    "example": "a1b2c3d4..."
+                                                                },
+                                                                "expires_in": {
+                                                                    "description": "Challenge lifetime in seconds.",
+                                                                    "type": "integer",
+                                                                    "example": 300
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Authentication failed because the user's email address has not been verified.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. Possible causes include an invalid or expired registration token, invalid role, duplicate email address, or an already connected social account.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/oauth/web/exchange": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Exchange OAuth Web Handoff Code",
+                "description": "Exchange a one-time OAuth handoff code for the authentication or registration result. The web application receives this code through the frontend callback URL after completing Google OAuth. It must submit the original PKCE code verifier used to generate the code challenge. The handoff code is single-use, expires after 120 seconds, and can only be consumed with the matching code verifier. For fully authenticated users, the access token is returned in the JSON response while the refresh token is delivered through an HttpOnly cookie. An XSRF-TOKEN cookie is also issued. New users receive registration information and must complete registration by selecting an account role.",
+                "operationId": "bf5c5ce27bfc592551904dad1ff41d2b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "code_verifier"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "description": "One-time handoff code received through the frontend callback URL.",
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{43}$",
+                                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO",
+                                        "maxLength": 43,
+                                        "minLength": 43
+                                    },
+                                    "code_verifier": {
+                                        "description": "Original PKCE code verifier used to generate the SHA-256 code challenge during the OAuth redirect request.",
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~",
+                                        "maxLength": 128,
+                                        "minLength": 43
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Handoff code successfully exchanged. The response depends on the OAuth flow result. Authentication responses include refresh_token and XSRF-TOKEN cookies.",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "Contains the refresh_token HttpOnly cookie and the XSRF-TOKEN cookie. Both have a 30-day lifetime for this web exchange.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "refresh_token=encrypted_value; HttpOnly; Path=/; Max-Age=2592000; SameSite=Lax"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "description": "OAuth result. Its structure depends on the next step.",
+                                                    "properties": {
+                                                        "next_step": {
+                                                            "description": "Next action required by the frontend. Present for registration responses. The authenticated response contains authentication data directly.",
+                                                            "type": "string",
+                                                            "example": "complete_registration",
+                                                            "enum": [
+                                                                "authenticated",
+                                                                "complete_registration"
+                                                            ]
+                                                        },
+                                                        "data": {
+                                                            "description": "Authentication or two-factor challenge data. For authenticated responses, the access token is returned here and the refresh token is delivered through an HttpOnly cookie.",
+                                                            "properties": {
+                                                                "access_token": {
+                                                                    "description": "JWT access token returned after successful authentication.",
+                                                                    "type": "string",
+                                                                    "example": "eyJ0eXAiOiJK..."
+                                                                },
+                                                                "token_type": {
+                                                                    "type": "string",
+                                                                    "example": "bearer"
+                                                                },
+                                                                "expires_in": {
+                                                                    "description": "Access token or challenge lifetime in seconds.",
+                                                                    "type": "integer",
+                                                                    "example": 3600
+                                                                },
+                                                                "requires_two_factor": {
+                                                                    "type": "boolean",
+                                                                    "example": true
+                                                                },
+                                                                "challenge_token": {
+                                                                    "description": "Temporary token required to complete two-factor authentication.",
+                                                                    "type": "string",
+                                                                    "example": "a1b2c3d4..."
+                                                                }
+                                                            },
+                                                            "type": "object",
+                                                            "nullable": true
+                                                        },
+                                                        "registration_token": {
+                                                            "description": "Temporary registration token. Present when next_step is complete_registration.",
+                                                            "type": "string",
+                                                            "example": "random_registration_token"
+                                                        },
+                                                        "expires_in": {
+                                                            "description": "Registration token lifetime in seconds.",
+                                                            "type": "integer",
+                                                            "example": 600
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid, expired, already consumed handoff code, or code verifier does not match the original code challenge.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. The handoff code or code verifier is missing or has an invalid format.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/auth/oauth/mobile/exchange": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Exchange OAuth Mobile Handoff Code",
+                "description": "Exchange a one-time OAuth handoff code for the authentication or registration result. The mobile application receives this code through the configured application deep link after completing Google OAuth. It must submit the original PKCE code verifier used to generate the code challenge. The handoff code is single-use, expires after 120 seconds, and can only be consumed with the matching code verifier. Authentication tokens are returned only when the OAuth flow resulted in successful authentication. New users receive registration information and must complete registration by selecting an account role.",
+                "operationId": "0900ea9c01ddb30ab3568ae08caaaea4",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "code",
+                                    "code_verifier"
+                                ],
+                                "properties": {
+                                    "code": {
+                                        "description": "One-time handoff code received through the application deep link.",
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9_-]{43}$",
+                                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO",
+                                        "maxLength": 43,
+                                        "minLength": 43
+                                    },
+                                    "code_verifier": {
+                                        "description": "Original PKCE code verifier used to generate the SHA-256 code challenge during the OAuth redirect request.",
+                                        "type": "string",
+                                        "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+                                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~",
+                                        "maxLength": 128,
+                                        "minLength": 43
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Handoff code successfully exchanged. The returned data depends on the OAuth flow result.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "description": "OAuth result returned by the handoff service. Contains either authentication data, a two-factor challenge, or registration information.",
+                                                    "properties": {
+                                                        "next_step": {
+                                                            "description": "Next action the mobile application must perform.",
+                                                            "type": "string",
+                                                            "example": "authenticated",
+                                                            "enum": [
+                                                                "authenticated",
+                                                                "two_factor",
+                                                                "complete_registration"
+                                                            ]
+                                                        },
+                                                        "data": {
+                                                            "description": "Authentication tokens or two-factor challenge information. Present for authenticated and two_factor results.",
+                                                            "properties": {
+                                                                "access_token": {
+                                                                    "description": "JWT access token. Present when authentication is completed.",
+                                                                    "type": "string",
+                                                                    "example": "eyJ0eXAiOiJK..."
+                                                                },
+                                                                "refresh_token": {
+                                                                    "description": "Refresh token returned to the mobile application after successful authentication.",
+                                                                    "type": "string",
+                                                                    "example": "random_refresh_token_value"
+                                                                },
+                                                                "token_type": {
+                                                                    "type": "string",
+                                                                    "example": "bearer"
+                                                                },
+                                                                "expires_in": {
+                                                                    "description": "Access token or challenge lifetime in seconds.",
+                                                                    "type": "integer",
+                                                                    "example": 3600
+                                                                },
+                                                                "requires_two_factor": {
+                                                                    "type": "boolean",
+                                                                    "example": true
+                                                                },
+                                                                "challenge_token": {
+                                                                    "description": "Temporary token required to complete two-factor authentication.",
+                                                                    "type": "string",
+                                                                    "example": "a1b2c3d4..."
+                                                                }
+                                                            },
+                                                            "type": "object",
+                                                            "nullable": true
+                                                        },
+                                                        "registration_token": {
+                                                            "description": "Temporary registration token. Present when next_step is complete_registration.",
+                                                            "type": "string",
+                                                            "example": "random_registration_token"
+                                                        },
+                                                        "expires_in": {
+                                                            "description": "Registration token lifetime in seconds.",
+                                                            "type": "integer",
+                                                            "example": 600
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid, expired, already consumed handoff code, or code verifier does not match the original code challenge.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. The handoff code or code verifier is missing or has an invalid format.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/auth/forgot-password": {
             "post": {
                 "tags": [

@@ -76,6 +76,8 @@ return [
   'user_notification_category_settings_updated' => 'تنظیمات دسته‌بندی اعلان‌ها با موفقیت به‌روزرسانی شد.',
   'privacy_settings_retrieved' => 'تنظیمات حریم خصوصی با موفقیت دریافت شد.',
   'privacy_settings_updated' => 'تنظیمات حریم خصوصی با موفقیت به‌روزرسانی شد.',
+  'oauth_registration_required' => 'برای تکمیل ثبت‌نام، نقش حساب خود را انتخاب کنید.',
+  "oauth_exchange_successful" => "احراز هویت با موفقیت انجام شد.",
   
 
 

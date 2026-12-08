@@ -59,7 +59,16 @@ return [
     "auth_session_expired_or_revoked" => "This session has expired or been revoked. Please log in again.",
     'auth_session_not_found' => 'The requested session was not found or is no longer active.',
     'role_settings.array' => 'The provided role settings contain invalid fields.',
-
+    'oauth_invalid_state' => 'The OAuth state is invalid or expired.',
+    'oauth_access_denied' => 'Google authorization was denied.',
+    'oauth_invalid_user_data' => 'Google returned invalid or unverified user information.',
+    'oauth_failed' => 'Google authentication failed.',
+    'oauth_invalid_role' => 'The selected role is invalid.',
+    'oauth_registration_token_invalid' => 'The registration token is invalid or has expired.',
+    'oauth_email_already_registered' => 'This email address is already registered.',
+    'oauth_account_already_connected' => 'This Google account is already connected.',
+    "oauth_invalid_handoff" => "The OAuth handoff code is invalid, expired, or already used.",
+    
 
 
 ];

@@ -235,6 +235,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(UserRolePrivacySetting::class);
     }
 
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(UserSocialAccount::class);
+    }
+
     public function messages()
     {
         return $this->hasMany(Message::class);

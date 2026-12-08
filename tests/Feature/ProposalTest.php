@@ -12,7 +12,6 @@ use App\Notifications\ProposalUpdatedNotification;
 use App\Notifications\WithdrawProposalNotification;
 use App\Repositories\Contracts\Market\ProposalMilestoneRepositoryInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 

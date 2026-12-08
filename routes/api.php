@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Admin\Market\WalletController;
 use App\Http\Controllers\Api\Admin\Ticket\TicketPriorityController;
 use App\Http\Controllers\Api\Admin\User\ArbitrationRequestController;
 use App\Http\Controllers\API\Auth\AuthSessionController;
+use App\Http\Controllers\Api\Auth\OAuthController;
 use App\Http\Controllers\Api\Auth\TwoFactorController;
 use App\Http\Controllers\Api\Customer\CommentController as CustomerCommentController;
 use App\Http\Controllers\API\Admin\Content\PostCategoryController;
@@ -512,6 +513,28 @@ Route::
             [AuthController::class, 'verifyTwoFactorLogin']
         )->middleware('throttle:two-factor-login')
             ->name('auth.two-factor.verify-login');
+
+        Route::prefix('/oauth')->group(function () {
+            Route::post('/register', [OAuthController::class, 'register']);
+
+            Route::post('/web/exchange',
+                [OAuthController::class, 'webExchange']
+            )->middleware('throttle:10,1');
+            
+            Route::post('/mobile/exchange',
+                [OAuthController::class, 'exchange']
+            )->middleware('throttle:10,1');
+        });
+        Route::prefix('oauth/google')
+            ->controller(OAuthController::class)
+            ->group(function () {
+                Route::get('/redirect', 'redirect')
+                    ->name('auth.oauth.google.redirect');
+
+                Route::get('/callback', 'callback')
+                    ->name('auth.oauth.google.callback');
+            });
+
         Route::middleware(['auth:api'])->group(function () {
             Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
             Route::get('/me', [AuthController::class, 'getMe'])->name('me');

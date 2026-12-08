@@ -76,7 +76,9 @@ return [
    'user_notification_category_settings_updated' => 'Notification category settings updated successfully.',
    'privacy_settings_retrieved' => 'Privacy settings retrieved successfully.',
    'privacy_settings_updated' => 'Privacy settings updated successfully.',
-
+   'oauth_registration_required' => 'Choose an account role to complete your registration.',
+   "oauth_exchange_successful" => "OAuth authentication completed successfully.",
+   
 
 
 ];
