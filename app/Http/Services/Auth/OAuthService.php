@@ -6,6 +6,7 @@ use App\Http\Services\User\SocialAccountService;
 use App\Models\User\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
@@ -23,6 +24,36 @@ class OAuthService
     {
         return is_string($value)
             && (bool) preg_match('/\A[A-Za-z0-9_-]{43}\z/', $value);
+    }
+
+    private function getRedirectUrl(
+        string $provider,
+        string $state
+    ): string {
+        $driver = Socialite::driver($provider)->stateless();
+
+        return match ($provider) {
+            'google' => $driver
+                ->with(['state' => $state])
+                ->redirect()
+                ->getTargetUrl(),
+
+            'github' => $driver
+                ->scopes(['read:user', 'user:email'])
+                ->with(['state' => $state])
+                ->redirect()
+                ->getTargetUrl(),
+
+            'linkedin-openid' => $driver
+                ->scopes(['openid', 'profile', 'email'])
+                ->with(['state' => $state])
+                ->redirect()
+                ->getTargetUrl(),
+
+            default => throw new InvalidArgumentException(
+                'Unsupported OAuth provider.'
+            ),
+        };
     }
 
     public function redirect(
@@ -54,11 +85,7 @@ class OAuthService
         ], self::STATE_TTL);
 
         try {
-            $url = Socialite::driver($provider)
-                ->stateless()
-                ->with(['state' => $state])
-                ->redirect()
-                ->getTargetUrl();
+            $url = $this->getRedirectUrl($provider, $state);
 
             return [
                 'url' => $url,
@@ -151,6 +178,99 @@ class OAuthService
             ->user();
     }
 
+    private function getProviderEmailData(
+        string $provider,
+        SocialiteUser $providerUser
+    ): array {
+        return match ($provider) {
+            'google' => [
+                'email' => $providerUser->getEmail(),
+                'verified' => (bool) (
+                    $providerUser->getRaw()['verified_email'] ?? false
+                ),
+            ],
+
+            'github' => $this->getGitHubEmailData($providerUser),
+
+            'linkedin-openid' => [
+                'email' => $providerUser->getEmail(),
+                'verified' => (bool) (
+                    $providerUser->getRaw()['email_verified'] ?? false
+                ),
+            ],
+
+            default => throw new InvalidArgumentException(
+                'Unsupported OAuth provider.'
+            ),
+        };
+    }
+
+    private function getGitHubEmailData(
+        SocialiteUser $providerUser
+    ): array {
+        $accessToken = data_get($providerUser, 'token');
+
+        if (blank($accessToken)) {
+            throw new \RuntimeException(
+                'GitHub access token is missing.'
+            );
+        }
+
+        $response = Http::withToken($accessToken)
+            ->acceptJson()
+            ->timeout(10)
+            ->get('https://api.github.com/user/emails');
+
+        if (!$response->successful()) {
+            throw new \RuntimeException(
+                'Failed to retrieve GitHub email addresses.'
+            );
+        }
+
+        $emails = $response->json();
+
+        if (!is_array($emails)) {
+            throw new \RuntimeException(
+                'Invalid GitHub email response.'
+            );
+        }
+
+        foreach ($emails as $emailData) {
+            if (
+                ($emailData['primary'] ?? false) === true &&
+                ($emailData['verified'] ?? false) === true
+            ) {
+                return [
+                    'email' => $emailData['email'] ?? null,
+                    'verified' => true,
+                ];
+            }
+        }
+
+        return [
+            'email' => null,
+            'verified' => false,
+        ];
+    }
+
+    private function getProviderProfileData(
+        string $provider,
+        SocialiteUser $providerUser
+    ): array {
+        return match ($provider) {
+            'google', 'github', 'linkedin-openid' => [
+                'name' => filled($providerUser->getName())
+                    ? $providerUser->getName()
+                    : $providerUser->getNickname(),
+                'avatar' => $providerUser->getAvatar(),
+            ],
+
+            default => throw new InvalidArgumentException(
+                'Unsupported OAuth provider.'
+            ),
+        };
+    }
+
     public function callback(
         string $provider,
         ?string $returnedState,
@@ -198,19 +318,27 @@ class OAuthService
         if (filled($providerError)) {
             return [
                 'status' => false,
-                'message' => __('errors.oauth_access_denied'),
+                'message' => __('errors.oauth_access_denied', ['provider' => $provider]),
                 'code' => 400,
             ];
         }
 
         try {
             $providerUser = $this->getProviderUser($provider);
-
-            $rawData = $providerUser->getRaw();
             $providerUserId = $providerUser->getId();
-            $email = strtolower(trim($providerUser->getEmail() ?? ''));
+            $emailData = $this->getProviderEmailData(
+                $provider,
+                $providerUser
+            );
 
-            $emailVerified = (bool) ($rawData['verified_email'] ?? false);
+            $email = strtolower(trim($emailData['email'] ?? ''));
+
+            $profileData = $this->getProviderProfileData(
+                $provider,
+                $providerUser
+            );
+
+            $emailVerified = $emailData['verified'];
 
             if (
                 blank($providerUserId) ||
@@ -219,12 +347,12 @@ class OAuthService
             ) {
                 return [
                     'status' => false,
-                    'message' => __('errors.oauth_invalid_user_data'),
+                    'message' => __('errors.oauth_invalid_user_data', ['provider' => $provider]),
                     'code' => 422,
                 ];
             }
 
-            // Check whether this Google account is already connected.
+            // Check whether this social account is already connected.
             $socialAccount = $this->socialAccountService
                 ->findByProviderIdentity($provider, $providerUserId);
 
@@ -246,7 +374,7 @@ class OAuthService
                     ])->save();
                 }
 
-                // Automatically connect the Google account
+                // Automatically connect the social account
                 // if it has not been connected before.
                 if (!$socialAccount) {
                     $this->socialAccountService->connect(
@@ -255,8 +383,8 @@ class OAuthService
                             'provider' => $provider,
                             'provider_user_id' => $providerUserId,
                             'provider_email' => $email,
-                            'provider_name' => $providerUser->getName(),
-                            'avatar' => $providerUser->getAvatar(),
+                            'provider_name' => $profileData['name'],
+                            'avatar' => $profileData['avatar'],
                         ]
                     );
                 }
@@ -278,8 +406,8 @@ class OAuthService
                 'provider' => $provider,
                 'provider_user_id' => $providerUserId,
                 'email' => $email,
-                'name' => $providerUser->getName(),
-                'avatar' => $providerUser->getAvatar(),
+                'name' => $profileData['name'],
+                'avatar' => $profileData['avatar'],
                 'email_verified' => true,
                 'client_type' => $clientType,
             ]);
@@ -301,7 +429,7 @@ class OAuthService
 
             return [
                 'status' => false,
-                'message' => __('errors.oauth_failed'),
+                'message' => __('errors.oauth_failed', ['provider' => $provider]),
                 'code' => 401,
             ];
         }

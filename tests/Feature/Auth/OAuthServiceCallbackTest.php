@@ -54,7 +54,7 @@ class OAuthServiceCallbackTest extends TestCase
         $this->assertFalse($result['status']);
         $this->assertSame(400, $result['code']);
         $this->assertSame(
-            __('errors.oauth_access_denied'),
+            __('errors.oauth_access_denied', ['provider' => 'google']),
             $result['message']
         );
     }
@@ -79,7 +79,7 @@ class OAuthServiceCallbackTest extends TestCase
         $this->assertFalse($result['status']);
         $this->assertSame(422, $result['code']);
         $this->assertSame(
-            __('errors.oauth_invalid_user_data'),
+            __('errors.oauth_invalid_user_data', ['provider' => 'google']),
             $result['message']
         );
     }
@@ -315,7 +315,7 @@ class OAuthServiceCallbackTest extends TestCase
         $this->assertFalse($result['status']);
         $this->assertSame(401, $result['code']);
         $this->assertSame(
-            __('errors.oauth_failed'),
+            __('errors.oauth_failed', ['provider' => 'google']),
             $result['message']
         );
     }

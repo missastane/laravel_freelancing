@@ -518,22 +518,26 @@ Route::
         Route::prefix('/oauth')->group(function () {
             Route::post('/register', [OAuthController::class, 'register']);
 
-            Route::post('/web/exchange',
+            Route::post(
+                '/web/exchange',
                 [OAuthController::class, 'webExchange']
             )->middleware('throttle:10,1');
 
-            Route::post('/mobile/exchange',
+            Route::post(
+                '/mobile/exchange',
                 [OAuthController::class, 'exchange']
             )->middleware('throttle:10,1');
         });
-        Route::prefix('oauth/google')
+
+        Route::prefix('oauth/{provider}')
+            ->whereIn('provider', ['google', 'github', 'linkedin-openid'])
             ->controller(OAuthController::class)
             ->group(function () {
                 Route::get('/redirect', 'redirect')
-                    ->name('auth.oauth.google.redirect');
+                    ->name('auth.oauth.redirect');
 
                 Route::get('/callback', 'callback')
-                    ->name('auth.oauth.google.callback');
+                    ->name('auth.oauth.callback');
             });
 
         Route::middleware(['auth:api'])->group(function () {
@@ -566,7 +570,7 @@ Route::
                 Route::delete('/{session}', 'destroy');
             });
 
-             Route::prefix('/connected-accounts')
+            Route::prefix('/connected-accounts')
                 ->controller(ConnectedAccountController::class)
                 ->group(function () {
                     Route::get('/', 'index');

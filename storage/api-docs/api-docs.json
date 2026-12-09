@@ -6048,17 +6048,32 @@
                 }
             }
         },
-        "/api/auth/oauth/google/redirect": {
+        "/api/auth/oauth/{provider}/redirect": {
             "get": {
                 "tags": [
                     "Authentication"
                 ],
-                "summary": "Redirect to Google OAuth",
-                "description": "Generate a Google OAuth authorization URL. Both web and mobile clients must provide a valid PKCE code challenge. Web clients receive an HttpOnly OAuth state cookie that is sent back during the callback, while mobile clients do not receive a state cookie.",
-                "operationId": "e418eb8719bb0cca839df9a7931eca5b",
+                "summary": "Redirect to OAuth Provider",
+                "description": "Generate an OAuth authorization URL for the selected provider (Google, GitHub, or LinkedIn OpenID Connect). Both web and mobile clients must provide a valid PKCE code challenge. Web clients receive an HttpOnly OAuth state cookie scoped to the selected provider's callback path.",
+                "operationId": "f6d96714d7bca4c021436341fd126ca7",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "description": "OAuth provider.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "linkedin-openid"
+                            ]
+                        },
+                        "example": "google"
                     },
                     {
                         "name": "client_type",
@@ -6090,10 +6105,10 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Google OAuth authorization URL generated successfully.",
+                        "description": "OAuth authorization URL generated successfully.",
                         "headers": {
                             "Set-Cookie": {
-                                "description": "Web clients receive an HttpOnly OAuth state cookie. This cookie is scoped to the Google OAuth callback path and expires after 5 minutes. Mobile clients do not receive this cookie.",
+                                "description": "Web clients receive an HttpOnly OAuth state cookie. This cookie is scoped to the OAuth callback path and expires after 5 minutes. Mobile clients do not receive this cookie.",
                                 "schema": {
                                     "type": "string"
                                 }
@@ -6111,10 +6126,10 @@
                                                 "data": {
                                                     "properties": {
                                                         "url": {
-                                                            "description": "Google OAuth authorization URL. The client must redirect the user to this URL.",
+                                                            "description": "OAuth authorization URL of the selected provider. The client must redirect the user to this URL.",
                                                             "type": "string",
                                                             "format": "uri",
-                                                            "example": "https://accounts.google.com/o/oauth2/auth?..."
+                                                            "example": "https://www.linkedin.com/oauth/v2/authorization?..."
                                                         }
                                                     },
                                                     "type": "object"
@@ -6140,22 +6155,37 @@
                 }
             }
         },
-        "/api/auth/oauth/google/callback": {
+        "/api/auth/oauth/{provider}/callback": {
             "get": {
                 "tags": [
                     "Authentication"
                 ],
-                "summary": "Handle Google OAuth Callback",
-                "description": "Handle the authorization response returned by Google. The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the redirect step. Both web and mobile clients receive a one-time handoff code instead of authentication tokens directly. Web clients are redirected to the frontend OAuth callback page, while mobile clients are redirected to the configured application deep link. The client must exchange the handoff code using the previously generated PKCE code verifier. Existing users are authenticated automatically or receive a two-factor challenge. New users receive a registration token and must select their account role before completing registration.",
-                "operationId": "538b42465e5fd1d791f9e1e13441630b",
+                "summary": "Handle OAuth Provider Callback",
+                "description": "Handle the authorization response returned by the selected OAuth provider (Google, GitHub, or LinkedIn OpenID Connect). The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the redirect step. Both web and mobile clients receive a one-time handoff code instead of authentication tokens directly. Web clients are redirected to the frontend OAuth callback page, while mobile clients are redirected to the configured application deep link. The client must exchange the handoff code using the previously generated PKCE code verifier. Existing users are authenticated automatically or receive a two-factor challenge. New users receive a registration token and must select their account role before completing registration.",
+                "operationId": "022c985e8c648f8f23aa522dd099d55f",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
                     },
                     {
+                        "name": "provider",
+                        "in": "path",
+                        "description": "OAuth provider.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "linkedin-openid"
+                            ]
+                        },
+                        "example": "google"
+                    },
+                    {
                         "name": "state",
                         "in": "query",
-                        "description": "OAuth state returned by Google. Must match the state generated during the redirect step.",
+                        "description": "OAuth state returned by the selected provider. Must match the state generated during the redirect step.",
                         "required": true,
                         "schema": {
                             "type": "string"
@@ -6165,7 +6195,7 @@
                     {
                         "name": "code",
                         "in": "query",
-                        "description": "Authorization code returned by Google. Required for a successful authorization callback. Google may return an error instead.",
+                        "description": "Authorization code returned by the selected provider. Required for a successful authorization callback. The provider may return an error instead.",
                         "required": false,
                         "schema": {
                             "type": "string"
@@ -6175,7 +6205,7 @@
                     {
                         "name": "error",
                         "in": "query",
-                        "description": "OAuth error returned by Google when the user denies authorization or the authorization request fails.",
+                        "description": "OAuth error returned by the selected provider when the user denies authorization or the authorization request fails.",
                         "required": false,
                         "schema": {
                             "type": "string"
@@ -6205,7 +6235,7 @@
                                 }
                             },
                             "Set-Cookie": {
-                                "description": "For web clients, the OAuth state cookie is expired. Authentication cookies are not issued by this endpoint.",
+                                "description": "For web clients, the OAuth state cookie is expired when present. Authentication cookies are not issued by this endpoint.",
                                 "schema": {
                                     "type": "string"
                                 }
@@ -6223,7 +6253,7 @@
                         }
                     },
                     "401": {
-                        "description": "Google OAuth authentication failed or authentication could not be completed.",
+                        "description": "OAuth provider authentication failed or authentication could not be completed.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -6233,7 +6263,7 @@
                         }
                     },
                     "422": {
-                        "description": "Google returned invalid or unverified user information.",
+                        "description": "OAuth provider returned invalid or unverified user information.",
                         "content": {
                             "application/json": {
                                 "schema": {

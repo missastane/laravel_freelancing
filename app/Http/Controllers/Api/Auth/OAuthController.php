@@ -27,13 +27,15 @@ class OAuthController extends Controller
     ) {
     }
 
-    private function expireStateCookie(string $cookieName)
-    {
+    private function expireStateCookie(
+        string $cookieName,
+        string $provider
+    ) {
         return cookie(
             $cookieName,
             '',
             -1,
-            '/api/auth/oauth/google/callback',
+            "/api/auth/oauth/{$provider}/callback",
             null,
             (bool) config('session.secure'),
             true,
@@ -84,13 +86,24 @@ class OAuthController extends Controller
     }
 
     #[OA\Get(
-        path: "/api/auth/oauth/google/redirect",
-        summary: "Redirect to Google OAuth",
-        description: "Generate a Google OAuth authorization URL. Both web and mobile clients must provide a valid PKCE code challenge. Web clients receive an HttpOnly OAuth state cookie that is sent back during the callback, while mobile clients do not receive a state cookie.",
+        path: "/api/auth/oauth/{provider}/redirect",
+        summary: "Redirect to OAuth Provider",
+        description: "Generate an OAuth authorization URL for the selected provider (Google, GitHub, or LinkedIn OpenID Connect). Both web and mobile clients must provide a valid PKCE code challenge. Web clients receive an HttpOnly OAuth state cookie scoped to the selected provider's callback path.",
         tags: ["Authentication"],
         parameters: [
             new OA\Parameter(
                 ref: "#/components/parameters/XLocale"
+            ),
+            new OA\Parameter(
+                name: "provider",
+                in: "path",
+                required: true,
+                description: "OAuth provider.",
+                schema: new OA\Schema(
+                    type: "string",
+                    enum: ["google", "github", "linkedin-openid"]
+                ),
+                example: "google"
             ),
             new OA\Parameter(
                 name: "client_type",
@@ -120,11 +133,11 @@ class OAuthController extends Controller
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Google OAuth authorization URL generated successfully.",
+                description: "OAuth authorization URL generated successfully.",
                 headers: [
                     new OA\Header(
                         header: "Set-Cookie",
-                        description: "Web clients receive an HttpOnly OAuth state cookie. This cookie is scoped to the Google OAuth callback path and expires after 5 minutes. Mobile clients do not receive this cookie.",
+                        description: "Web clients receive an HttpOnly OAuth state cookie. This cookie is scoped to the OAuth callback path and expires after 5 minutes. Mobile clients do not receive this cookie.",
                         schema: new OA\Schema(
                             type: "string"
                         )
@@ -145,8 +158,8 @@ class OAuthController extends Controller
                                             property: "url",
                                             type: "string",
                                             format: "uri",
-                                            description: "Google OAuth authorization URL. The client must redirect the user to this URL.",
-                                            example: "https://accounts.google.com/o/oauth2/auth?..."
+                                            description: "OAuth authorization URL of the selected provider. The client must redirect the user to this URL.",
+                                            example: "https://www.linkedin.com/oauth/v2/authorization?..."
                                         ),
                                     ]
                                 ),
@@ -164,12 +177,19 @@ class OAuthController extends Controller
             ),
         ]
     )]
-    public function redirect(OAuthRedirectRequest $request)
-    {
+    public function redirect(
+        OAuthRedirectRequest $request,
+        string $provider
+    ) {
+        abort_unless(
+            in_array($provider, ['google', 'github', 'linkedin-openid'], true),
+            404
+        );
+
         $data = $request->validated();
 
         $result = $this->oauthService->redirect(
-            provider: 'google',
+            provider: $provider,
             clientType: $data['client_type'],
             codeChallenge: $data['code_challenge'] ?? null
         );
@@ -183,7 +203,7 @@ class OAuthController extends Controller
                 $result['cookie_name'],
                 $result['state'],
                 5,
-                '/api/auth/oauth/google/callback',
+                "/api/auth/oauth/{$provider}/callback",
                 null,
                 (bool) config('session.secure'),
                 true,
@@ -196,19 +216,30 @@ class OAuthController extends Controller
     }
 
     #[OA\Get(
-        path: "/api/auth/oauth/google/callback",
-        summary: "Handle Google OAuth Callback",
-        description: "Handle the authorization response returned by Google. The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the redirect step. Both web and mobile clients receive a one-time handoff code instead of authentication tokens directly. Web clients are redirected to the frontend OAuth callback page, while mobile clients are redirected to the configured application deep link. The client must exchange the handoff code using the previously generated PKCE code verifier. Existing users are authenticated automatically or receive a two-factor challenge. New users receive a registration token and must select their account role before completing registration.",
+        path: "/api/auth/oauth/{provider}/callback",
+        summary: "Handle OAuth Provider Callback",
+        description: "Handle the authorization response returned by the selected OAuth provider (Google, GitHub, or LinkedIn OpenID Connect). The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the redirect step. Both web and mobile clients receive a one-time handoff code instead of authentication tokens directly. Web clients are redirected to the frontend OAuth callback page, while mobile clients are redirected to the configured application deep link. The client must exchange the handoff code using the previously generated PKCE code verifier. Existing users are authenticated automatically or receive a two-factor challenge. New users receive a registration token and must select their account role before completing registration.",
         tags: ["Authentication"],
         parameters: [
             new OA\Parameter(
                 ref: "#/components/parameters/XLocale"
             ),
             new OA\Parameter(
+                name: "provider",
+                in: "path",
+                required: true,
+                description: "OAuth provider.",
+                schema: new OA\Schema(
+                    type: "string",
+                    enum: ["google", "github", "linkedin-openid"]
+                ),
+                example: "google"
+            ),
+            new OA\Parameter(
                 name: "state",
                 in: "query",
                 required: true,
-                description: "OAuth state returned by Google. Must match the state generated during the redirect step.",
+                description: "OAuth state returned by the selected provider. Must match the state generated during the redirect step.",
                 schema: new OA\Schema(
                     type: "string"
                 ),
@@ -218,7 +249,7 @@ class OAuthController extends Controller
                 name: "code",
                 in: "query",
                 required: false,
-                description: "Authorization code returned by Google. Required for a successful authorization callback. Google may return an error instead.",
+                description: "Authorization code returned by the selected provider. Required for a successful authorization callback. The provider may return an error instead.",
                 schema: new OA\Schema(
                     type: "string"
                 ),
@@ -228,7 +259,7 @@ class OAuthController extends Controller
                 name: "error",
                 in: "query",
                 required: false,
-                description: "OAuth error returned by Google when the user denies authorization or the authorization request fails.",
+                description: "OAuth error returned by the selected provider when the user denies authorization or the authorization request fails.",
                 schema: new OA\Schema(
                     type: "string"
                 ),
@@ -260,14 +291,13 @@ class OAuthController extends Controller
                     ),
                     new OA\Header(
                         header: "Set-Cookie",
-                        description: "For web clients, the OAuth state cookie is expired. Authentication cookies are not issued by this endpoint.",
+                        description: "For web clients, the OAuth state cookie is expired when present. Authentication cookies are not issued by this endpoint.",
                         schema: new OA\Schema(
                             type: "string"
                         )
                     ),
                 ]
             ),
-
             new OA\Response(
                 response: 400,
                 description: "Invalid OAuth state or authorization denied by the user.",
@@ -275,27 +305,28 @@ class OAuthController extends Controller
                     ref: "#/components/schemas/ErrorResponse"
                 )
             ),
-
             new OA\Response(
                 response: 401,
-                description: "Google OAuth authentication failed or authentication could not be completed.",
+                description: "OAuth provider authentication failed or authentication could not be completed.",
                 content: new OA\JsonContent(
                     ref: "#/components/schemas/ErrorResponse"
                 )
             ),
-
             new OA\Response(
                 response: 422,
-                description: "Google returned invalid or unverified user information.",
+                description: "OAuth provider returned invalid or unverified user information.",
                 content: new OA\JsonContent(
                     ref: "#/components/schemas/ValidationErrorResponse"
                 )
             ),
         ]
     )]
-    public function callback(Request $request)
+    public function callback(Request $request, string $provider)
     {
-        $provider = 'google';
+        abort_unless(
+            in_array($provider, ['google', 'github', 'linkedin-openid'], true),
+            404
+        );
 
         $state = $request->query('state');
 
@@ -321,33 +352,26 @@ class OAuthController extends Controller
             $data = $result['data'];
             $clientType = $data['client_type'];
 
-            // Mobile: new user registration.
             // New user registration.
             if ($data['next_step'] === 'complete_registration') {
+                $payload = [
+                    'next_step' => 'complete_registration',
+                    'registration_token' => $data['registration_token'],
+                    'expires_in' => $data['expires_in'],
+                ];
 
                 if ($clientType === 'mobile') {
-                    return $this->mobileHandoffRedirect(
-                        [
-                            'next_step' => 'complete_registration',
-                            'registration_token' => $data['registration_token'],
-                            'expires_in' => $data['expires_in'],
-                        ],
+                    $response = $this->mobileHandoffRedirect(
+                        $payload,
+                        $data['code_challenge']
+                    );
+                } else {
+                    $response = $this->webHandoffRedirect(
+                        $payload,
                         $data['code_challenge']
                     );
                 }
-
-                // Web: redirect through a one-time handoff code.
-                $response = $this->webHandoffRedirect(
-                    [
-                        'next_step' => 'complete_registration',
-                        'registration_token' => $data['registration_token'],
-                        'expires_in' => $data['expires_in'],
-                    ],
-                    $data['code_challenge']
-                );
-
             } else {
-
                 // Existing user: continue through the normal login flow.
                 $authResult = $this->userService->authenticateUser(
                     $data['user'],
@@ -370,25 +394,6 @@ class OAuthController extends Controller
                 } else {
                     $authData = $authResult['data'];
 
-                    if ($clientType === 'mobile') {
-                        // Mobile: either authentication or 2FA challenge.
-                        $payload = !empty($authData['requires_two_factor'])
-                            ? [
-                                'next_step' => 'two_factor',
-                                'data' => $authData,
-                            ]
-                            : [
-                                'next_step' => 'authenticated',
-                                'data' => $authData,
-                            ];
-
-                        return $this->mobileHandoffRedirect(
-                            $payload,
-                            $data['code_challenge']
-                        );
-                    }
-
-                    // Web: redirect through a one-time handoff code.
                     $payload = !empty($authData['requires_two_factor'])
                         ? [
                             'next_step' => 'two_factor',
@@ -399,20 +404,28 @@ class OAuthController extends Controller
                             'data' => $authData,
                         ];
 
-                    $payload['message'] = $authResult['message'];
-                    $payload['code'] = $authResult['code'];
+                    if ($clientType === 'mobile') {
+                        $response = $this->mobileHandoffRedirect(
+                            $payload,
+                            $data['code_challenge']
+                        );
+                    } else {
+                        $payload['message'] = $authResult['message'];
+                        $payload['code'] = $authResult['code'];
 
-                    $response = $this->webHandoffRedirect(
-                        $payload,
-                        $data['code_challenge']
-                    );
+                        $response = $this->webHandoffRedirect(
+                            $payload,
+                            $data['code_challenge']
+                        );
+                    }
                 }
             }
         }
 
+        // Expire the OAuth state cookie for both web and mobile flows.
         if ($cookieName) {
             $response = $response->withCookie(
-                $this->expireStateCookie($cookieName)
+                $this->expireStateCookie($cookieName, $provider)
             );
         }
 
