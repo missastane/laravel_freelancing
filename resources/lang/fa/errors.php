@@ -67,7 +67,9 @@ return [
     'oauth_email_already_registered' => 'این ایمیل قبلاً ثبت‌نام شده است.',
     'oauth_account_already_connected' => 'این حساب گوگل قبلاً متصل شده است.',
     "oauth_invalid_handoff" => "کد انتقال احراز هویت نامعتبر است، منقضی شده یا قبلاً استفاده شده است.",
-
+    'connected_account_not_found' => 'حساب متصل موردنظر پیدا نشد.',
+    'connected_account_last_login_method' => 'نمی‌توانید آخرین روش ورود قابل‌استفاده‌ی حساب خود را قطع کنید.',
+    
 
 
 

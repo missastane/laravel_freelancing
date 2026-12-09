@@ -40,6 +40,7 @@ use App\Http\Controllers\API\Admin\Market\ProposalController;
 use App\Http\Controllers\API\Customer\ProposalController as CustomerProposalController;
 use App\Http\Controllers\API\Admin\Market\SkillController;
 use App\Http\Controllers\Api\Public\AccountDeletionController;
+use App\Http\Controllers\Api\Public\ConnectedAccountController;
 use App\Http\Controllers\API\Public\ProfileController;
 use App\Http\Controllers\Api\Admin\Setting\SettingController;
 use App\Http\Controllers\Api\Admin\User\AdminUserController;
@@ -520,7 +521,7 @@ Route::
             Route::post('/web/exchange',
                 [OAuthController::class, 'webExchange']
             )->middleware('throttle:10,1');
-            
+
             Route::post('/mobile/exchange',
                 [OAuthController::class, 'exchange']
             )->middleware('throttle:10,1');
@@ -564,6 +565,13 @@ Route::
                 Route::delete('/others', 'destroyOthers');
                 Route::delete('/{session}', 'destroy');
             });
+
+             Route::prefix('/connected-accounts')
+                ->controller(ConnectedAccountController::class)
+                ->group(function () {
+                    Route::get('/', 'index');
+                    Route::delete('/{provider}', 'disconnect');
+                });
 
         });
         Route::post('/email/verification-notification', [EmailVerificationController::class, 'resendVerificationEmail'])->middleware('throttle:6,1');

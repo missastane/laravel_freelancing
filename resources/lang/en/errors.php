@@ -68,7 +68,8 @@ return [
     'oauth_email_already_registered' => 'This email address is already registered.',
     'oauth_account_already_connected' => 'This Google account is already connected.',
     "oauth_invalid_handoff" => "The OAuth handoff code is invalid, expired, or already used.",
-    
+    'connected_account_not_found' => 'The connected account was not found.',
+    'connected_account_last_login_method' => 'You cannot disconnect your last available sign-in method.',
 
 
 ];

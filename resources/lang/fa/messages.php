@@ -78,6 +78,8 @@ return [
   'privacy_settings_updated' => 'تنظیمات حریم خصوصی با موفقیت به‌روزرسانی شد.',
   'oauth_registration_required' => 'برای تکمیل ثبت‌نام، نقش حساب خود را انتخاب کنید.',
   "oauth_exchange_successful" => "احراز هویت با موفقیت انجام شد.",
+  'connected_accounts_retrieved' => 'حساب‌های متصل با موفقیت دریافت شدند.',
+  'connected_account_disconnected' => 'حساب متصل با موفقیت قطع شد.',
   
 
 

@@ -78,6 +78,8 @@ return [
    'privacy_settings_updated' => 'Privacy settings updated successfully.',
    'oauth_registration_required' => 'Choose an account role to complete your registration.',
    "oauth_exchange_successful" => "OAuth authentication completed successfully.",
+   'connected_accounts_retrieved' => 'Connected accounts retrieved successfully.',
+   'connected_account_disconnected' => 'Connected account disconnected successfully.',
    
 
 

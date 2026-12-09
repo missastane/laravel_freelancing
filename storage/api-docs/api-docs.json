@@ -7794,6 +7794,130 @@
                 ]
             }
         },
+        "/api/auth/connected-accounts": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get Connected Social Accounts",
+                "description": "Retrieve all social accounts connected to the authenticated user's account. Each supported provider can only be connected once per user. The response includes provider information, account email, account name, avatar, and connection date.",
+                "operationId": "5b4f8c37d8a25385eddfd7d897280c2f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Connected social accounts retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/UserSocialAccount"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated - Invalid or expired access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/connected-accounts/{provider}": {
+            "delete": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Disconnect Social Account",
+                "description": "Disconnect a social account from the authenticated user's account. Only the connection belonging to the authenticated user and specified provider is removed.",
+                "operationId": "0e54362d66e2469a760812cf8abf08d2",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "description": "Social authentication provider.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "google",
+                            "enum": [
+                                "google",
+                                "github",
+                                "linkedin"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Connected social account disconnected successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated - Invalid or expired access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No connected account was found for the specified provider.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile": {
             "get": {
                 "tags": [
@@ -10884,6 +11008,43 @@
                             }
                         },
                         "type": "object"
+                    }
+                },
+                "type": "object"
+            },
+            "UserSocialAccount": {
+                "properties": {
+                    "provider": {
+                        "type": "string",
+                        "example": "google",
+                        "enum": [
+                            "google",
+                            "github",
+                            "linkedin"
+                        ]
+                    },
+                    "provider_email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "user@gmail.com",
+                        "nullable": true
+                    },
+                    "provider_name": {
+                        "type": "string",
+                        "example": "John Doe",
+                        "nullable": true
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://example.com/avatar.jpg",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-08T10:30:00.000000Z",
+                        "nullable": true
                     }
                 },
                 "type": "object"

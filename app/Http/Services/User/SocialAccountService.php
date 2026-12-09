@@ -5,6 +5,8 @@ namespace App\Http\Services\User;
 use App\Models\User\User;
 use App\Models\User\UserSocialAccount;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SocialAccountService
 {
@@ -41,8 +43,41 @@ class SocialAccountService
         User $user,
         string $provider
     ): bool {
-        return (bool) $user->socialAccounts()
-            ->where('provider', $provider)
-            ->delete();
+        return DB::transaction(function () use ($user, $provider) {
+            // Lock the user row to prevent concurrent disconnect operations.
+            $lockedUser = User::query()
+                ->whereKey($user->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            // Find and lock the requested social account.
+            $account = $lockedUser->socialAccounts()
+                ->where('provider', $provider)
+                ->lockForUpdate()
+                ->first();
+
+            if (!$account) {
+                return false;
+            }
+
+            // A verified email provides an alternative password recovery method.
+            $hasAlternativeLoginMethod =
+                $lockedUser->email_verified_at !== null;
+
+            if (!$hasAlternativeLoginMethod) {
+                $connectedAccountsCount = $lockedUser->socialAccounts()
+                    ->count();
+
+                if ($connectedAccountsCount <= 1) {
+                    throw ValidationException::withMessages([
+                        'provider' => [
+                            __('errors.connected_account_last_login_method'),
+                        ],
+                    ]);
+                }
+            }
+
+            return (bool) $account->delete();
+        });
     }
 }
