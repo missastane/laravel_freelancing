@@ -5,11 +5,14 @@ namespace Tests\Feature\Auth;
 use App\Http\Services\Auth\OAuthMobileHandoffService;
 use App\Http\Services\Auth\OAuthService;
 use App\Http\Services\User\UserService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
 
 class OAuthControllerGitHubRedirectTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function mockOAuthService(array $result): void
     {
         $oauthService = Mockery::mock(OAuthService::class);

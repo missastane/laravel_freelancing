@@ -5,12 +5,15 @@ namespace Tests\Feature\Auth;
 use App\Http\Services\Auth\OAuthMobileHandoffService;
 use App\Http\Services\Auth\OAuthService;
 use App\Http\Services\User\UserService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cookie;
 use Mockery;
 use Tests\TestCase;
 
 class OAuthControllerRedirectTest extends TestCase
 {
+    use RefreshDatabase;
+
     protected function mockOAuthService(array $result): void
     {
         $oauthService = Mockery::mock(OAuthService::class);

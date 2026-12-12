@@ -6,11 +6,13 @@ use App\Http\Services\Auth\OAuthMobileHandoffService;
 use App\Http\Services\Auth\OAuthService;
 use App\Http\Services\User\UserService;
 use App\Models\User\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
 
 class OAuthControllerGitHubCallbackTest extends TestCase
 {
+    use RefreshDatabase;
     public function test_it_returns_error_and_expires_github_state_cookie_when_callback_state_is_invalid(): void
     {
         $oauthService = Mockery::mock(OAuthService::class);

@@ -5,11 +5,14 @@ namespace Tests\Feature\Auth;
 use App\Http\Services\Auth\OAuthMobileHandoffService;
 use App\Http\Services\User\UserService;
 use App\Models\User\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
 use Tests\TestCase;
 
 class OAuthControllerRegisterTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_it_registers_and_authenticates_web_user(): void
     {
         $user = User::factory()->create();

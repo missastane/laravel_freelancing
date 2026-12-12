@@ -179,7 +179,7 @@ class OAuthRegistrationServiceTest extends TestCase
             );
 
             $this->assertSame(
-                [__('errors.oauth_account_already_connected')],
+                [__('errors.oauth_account_already_connected', ['provider' => ''])],
                 $exception->errors()['registration_token']
             );
         }
@@ -375,7 +375,7 @@ class OAuthRegistrationServiceTest extends TestCase
             ->andReturn(null);
 
         $socialAccountService->shouldNotReceive('connect');
-        
+
         $this->app->instance(OAuthService::class, $oauthService);
         $this->app->instance(
             WalletRepositoryInterface::class,
