@@ -540,7 +540,31 @@ Route::
                     ->name('auth.oauth.callback');
             });
 
+        Route::prefix('connected-accounts/{provider}')
+            ->whereIn('provider', ['google', 'github', 'linkedin-openid'])
+            ->controller(ConnectedAccountController::class)
+            ->group(function () {
+                Route::get('/callback', 'connectCallback')
+                    ->name('auth.connected-accounts.callback');
+            });
+
         Route::middleware(['auth:api'])->group(function () {
+
+            Route::prefix('/connected-accounts/{provider}')
+                ->whereIn('provider', ['google', 'github', 'linkedin-openid'])
+                ->controller(ConnectedAccountController::class)
+                ->group(function () {
+                    Route::get('/redirect', 'connectRedirect')
+                        ->name('auth.connected-accounts.redirect');
+                });
+
+            Route::prefix('/connected-accounts')
+                ->controller(ConnectedAccountController::class)
+                ->group(function () {
+                    Route::get('/', 'index');
+                    Route::delete('/{provider}', 'disconnect');
+                });
+
             Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
             Route::get('/me', [AuthController::class, 'getMe'])->name('me');
             Route::get('/email/verify', [EmailVerificationController::class, 'checkVerificationStatus']);
@@ -569,13 +593,6 @@ Route::
                 Route::delete('/others', 'destroyOthers');
                 Route::delete('/{session}', 'destroy');
             });
-
-            Route::prefix('/connected-accounts')
-                ->controller(ConnectedAccountController::class)
-                ->group(function () {
-                    Route::get('/', 'index');
-                    Route::delete('/{provider}', 'disconnect');
-                });
 
         });
         Route::post('/email/verification-notification', [EmailVerificationController::class, 'resendVerificationEmail'])->middleware('throttle:6,1');

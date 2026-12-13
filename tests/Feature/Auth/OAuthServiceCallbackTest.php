@@ -22,6 +22,11 @@ class OAuthServiceCallbackTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.google.redirect' =>
+                'http://localhost:8000/api/auth/oauth/google/callback',
+        ]);
+
         $this->oauthService = new OAuthService(
             app(SocialAccountService::class)
         );
@@ -300,9 +305,16 @@ class OAuthServiceCallbackTest extends TestCase
             ->once()
             ->andThrow(new RuntimeException('Socialite failed'));
 
-        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver')
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('google')
+            ->with(
+                \Laravel\Socialite\Two\GoogleProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/google/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->callback(
@@ -356,9 +368,16 @@ class OAuthServiceCallbackTest extends TestCase
             ->once()
             ->andReturn($providerUser);
 
-        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver')
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('google')
+            ->with(
+                \Laravel\Socialite\Two\GoogleProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/google/callback'
+                )
+            )
             ->andReturn($driver);
     }
 

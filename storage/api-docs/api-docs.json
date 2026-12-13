@@ -7881,6 +7881,218 @@
                 ]
             }
         },
+        "/api/auth/connected-accounts/{provider}/redirect": {
+            "get": {
+                "tags": [
+                    "Connected Accounts"
+                ],
+                "summary": "Connect OAuth Provider Account",
+                "description": "Generate an OAuth authorization URL to connect an external provider account (Google, GitHub, or LinkedIn OpenID Connect) to the currently authenticated user. This endpoint requires authentication. Both web and mobile clients must provide a valid PKCE code challenge. The authenticated user's ID is securely stored in the OAuth state and is never accepted from client input. This flow only connects an account and does not perform login or registration.",
+                "operationId": "57f7cf0abe9acc3c4746b51f221a3897",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "description": "OAuth provider to connect.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "linkedin-openid"
+                            ]
+                        },
+                        "example": "github"
+                    },
+                    {
+                        "name": "client_type",
+                        "in": "query",
+                        "description": "Client type initiating the connection flow.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "web",
+                                "mobile"
+                            ]
+                        },
+                        "example": "web"
+                    },
+                    {
+                        "name": "code_challenge",
+                        "in": "query",
+                        "description": "A Base64URL-encoded SHA-256 PKCE code challenge required for both web and mobile clients. Must consist of exactly 43 characters.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{43}$",
+                            "maxLength": 43,
+                            "minLength": 43
+                        },
+                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OAuth connection authorization URL generated successfully.",
+                        "headers": {
+                            "Set-Cookie": {
+                                "description": "Web clients receive an HttpOnly OAuth state cookie scoped to the connected-account callback path. The cookie expires after 5 minutes. Mobile clients do not receive this cookie.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "url": {
+                                                            "description": "OAuth authorization URL of the selected provider. The client must redirect the user to this URL.",
+                                                            "type": "string",
+                                                            "format": "uri",
+                                                            "example": "https://github.com/login/oauth/authorize?..."
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. A valid access token is required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error. Missing or invalid client type or PKCE code challenge.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/auth/connected-accounts/{provider}/callback": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Handle Connected Account OAuth Callback",
+                "description": "Handle the authorization response returned by the selected OAuth provider (Google, GitHub, or LinkedIn OpenID Connect) during the connected-account flow. The OAuth state is validated against the state stored on the backend. Web clients must also provide the dynamically named HttpOnly state cookie created during the connect redirect step. The provider identity is connected to the authenticated user's account identified by the validated OAuth state. This endpoint does not authenticate the user, issue authentication tokens, or create a registration token. Both web and mobile clients are redirected with the connection result. Successful connections return connection=success. Failed connections return connection=error and a reason containing the error code. Web clients are redirected to the frontend Connected Accounts settings page, while mobile clients are redirected to the configured application deep link.",
+                "operationId": "eb25027fe39a9224ee9843a24f28245d",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "provider",
+                        "in": "path",
+                        "description": "OAuth provider.",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "google",
+                                "github",
+                                "linkedin-openid"
+                            ]
+                        },
+                        "example": "google"
+                    },
+                    {
+                        "name": "state",
+                        "in": "query",
+                        "description": "OAuth state returned by the selected provider. Must match the state generated during the connect redirect step. Required for a valid callback.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNO"
+                    },
+                    {
+                        "name": "code",
+                        "in": "query",
+                        "description": "Authorization code returned by the selected provider. Used to retrieve the provider's user identity. The provider may return an error instead.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "4/0Ab..."
+                    },
+                    {
+                        "name": "error",
+                        "in": "query",
+                        "description": "OAuth error returned by the provider when the user denies authorization or the authorization request fails.",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "access_denied"
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "The callback is processed and the client is redirected with the connection result. No authentication tokens or registration tokens are issued.",
+                        "headers": {
+                            "Location": {
+                                "description": "Web: frontend Connected Accounts settings URL. Mobile: configured application deep link. Both contain flow=connect and connection=success or connection=error. Failed connections also include the reason query parameter.",
+                                "schema": {
+                                    "type": "string",
+                                    "example": "http://localhost:5173/settings/connections?flow=connect&connection=success"
+                                }
+                            },
+                            "Set-Cookie": {
+                                "description": "For web clients, the temporary OAuth state cookie is expired when its name can be determined and the validated client type is web. No authentication cookies are issued.",
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "The requested OAuth provider is not supported.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/auth/connected-accounts/{provider}": {
             "delete": {
                 "tags": [
@@ -7904,7 +8116,7 @@
                             "enum": [
                                 "google",
                                 "github",
-                                "linkedin"
+                                "linkedin-openid"
                             ]
                         }
                     }
@@ -11183,6 +11395,10 @@
         {
             "name": "Account Deletion",
             "description": "Account Deletion"
+        },
+        {
+            "name": "Connected Accounts",
+            "description": "Connected Accounts"
         },
         {
             "name": "User Settings",

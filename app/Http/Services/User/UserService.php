@@ -115,7 +115,10 @@ class UserService
             ) {
                 throw ValidationException::withMessages([
                     'registration_token' => [
-                        __('errors.oauth_account_already_connected'),
+                        __('errors.oauth_account_already_connected',
+                        [
+                            'provider' => ''
+                        ]),
                     ],
                 ]);
             }

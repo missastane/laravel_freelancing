@@ -18,6 +18,11 @@ class OAuthServiceGitHubRedirectTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.github.redirect' =>
+                'http://localhost:8000/api/auth/oauth/github/callback',
+        ]);
+
         $this->oauthService = new OAuthService(
             app(SocialAccountService::class)
         );
@@ -56,9 +61,16 @@ class OAuthServiceGitHubRedirectTest extends TestCase
             ->once()
             ->andReturn('https://github.com/login/oauth/authorize');
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('github')
+            ->with(
+                \Laravel\Socialite\Two\GithubProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/github/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->redirect(
@@ -121,9 +133,16 @@ class OAuthServiceGitHubRedirectTest extends TestCase
             ->once()
             ->andReturn('https://github.com/login/oauth/authorize');
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('github')
+            ->with(
+                \Laravel\Socialite\Two\GithubProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/github/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->redirect(
@@ -178,9 +197,16 @@ class OAuthServiceGitHubRedirectTest extends TestCase
                 new RuntimeException('Socialite redirect failed')
             );
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('github')
+            ->with(
+                \Laravel\Socialite\Two\GithubProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/github/callback'
+                )
+            )
             ->andReturn($driver);
 
         try {

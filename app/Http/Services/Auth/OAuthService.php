@@ -28,9 +28,20 @@ class OAuthService
 
     private function getRedirectUrl(
         string $provider,
-        string $state
+        string $state,
+        string $redirectUrl
     ): string {
-        $driver = Socialite::driver($provider)->stateless();
+        $driver = Socialite::buildProvider(
+            match ($provider) {
+                'google' => \Laravel\Socialite\Two\GoogleProvider::class,
+                'github' => \Laravel\Socialite\Two\GithubProvider::class,
+                'linkedin-openid' => \Laravel\Socialite\Two\LinkedInOpenIdProvider::class,
+                default => throw new InvalidArgumentException('Unsupported OAuth provider.'),
+            },
+            array_merge(config("services.{$provider}"), [
+                'redirect' => $redirectUrl,
+            ])
+        )->stateless();
 
         return match ($provider) {
             'google' => $driver
@@ -49,10 +60,6 @@ class OAuthService
                 ->with(['state' => $state])
                 ->redirect()
                 ->getTargetUrl(),
-
-            default => throw new InvalidArgumentException(
-                'Unsupported OAuth provider.'
-            ),
         };
     }
 
@@ -60,6 +67,36 @@ class OAuthService
         string $provider,
         string $clientType,
         ?string $codeChallenge = null
+    ): array {
+        return $this->createRedirect(
+            provider: $provider,
+            clientType: $clientType,
+            codeChallenge: $codeChallenge
+        );
+    }
+
+    public function connectRedirect(
+        string $provider,
+        string $clientType,
+        ?string $codeChallenge,
+        User $user
+    ): array {
+        return $this->createRedirect(
+            provider: $provider,
+            clientType: $clientType,
+            codeChallenge: $codeChallenge,
+            additionalState: [
+                'flow' => 'connect',
+                'user_id' => $user->getKey(),
+            ]
+        );
+    }
+
+    private function createRedirect(
+        string $provider,
+        string $clientType,
+        ?string $codeChallenge,
+        array $additionalState = []
     ): array {
         if (!in_array($clientType, ['web', 'mobile'], true)) {
             throw new InvalidArgumentException('Invalid OAuth client type.');
@@ -79,13 +116,24 @@ class OAuthService
         $cache = Cache::store('redis');
         $key = $this->stateCacheKey($provider, $state);
 
-        $cache->put($key, [
+        $cache->put($key, array_merge([
             'client_type' => $clientType,
             'code_challenge' => $codeChallenge,
-        ], self::STATE_TTL);
+        ], $additionalState), self::STATE_TTL);
 
         try {
-            $url = $this->getRedirectUrl($provider, $state);
+            $redirectUrl = !empty($additionalState['flow'])
+                && $additionalState['flow'] === 'connect'
+                ? config("services.{$provider}.connect_redirect")
+                : config("services.{$provider}.redirect");
+
+            if (blank($redirectUrl)) {
+                throw new InvalidArgumentException(
+                    "OAuth redirect URL is not configured for provider [{$provider}]."
+                );
+            }
+
+            $url = $this->getRedirectUrl($provider, $state, $redirectUrl);
 
             return [
                 'url' => $url,
@@ -171,11 +219,35 @@ class OAuthService
             . hash('sha256', $state);
     }
 
-    public function getProviderUser(string $provider): SocialiteUser
-    {
-        return Socialite::driver($provider)
-            ->stateless()
-            ->user();
+    public function getProviderUser(
+        string $provider,
+        bool $isConnect = false
+    ): SocialiteUser {
+        $redirectUrl = $isConnect
+            ? config("services.{$provider}.connect_redirect")
+            : config("services.{$provider}.redirect");
+
+        if (blank($redirectUrl)) {
+            throw new InvalidArgumentException(
+                "OAuth redirect URL is not configured for provider [{$provider}]."
+            );
+        }
+
+        $providerClass = match ($provider) {
+            'google' => \Laravel\Socialite\Two\GoogleProvider::class,
+            'github' => \Laravel\Socialite\Two\GithubProvider::class,
+            'linkedin-openid' => \Laravel\Socialite\Two\LinkedInOpenIdProvider::class,
+            default => throw new InvalidArgumentException(
+                'Unsupported OAuth provider.'
+            ),
+        };
+
+        return Socialite::buildProvider(
+            $providerClass,
+            array_merge(config("services.{$provider}"), [
+                'redirect' => $redirectUrl,
+            ])
+        )->stateless()->user();
     }
 
     private function getProviderEmailData(
@@ -430,6 +502,148 @@ class OAuthService
             return [
                 'status' => false,
                 'message' => __('errors.oauth_failed', ['provider' => $provider]),
+                'code' => 401,
+            ];
+        }
+    }
+
+    public function connectCallback(
+        string $provider,
+        ?string $returnedState,
+        ?string $cookieState,
+        ?string $providerError
+    ): array {
+        $stateData = $this->validateState(
+            $provider,
+            $returnedState,
+            $cookieState
+        );
+
+        if (
+            !$stateData ||
+            ($stateData['flow'] ?? null) !== 'connect' ||
+            blank($stateData['user_id'] ?? null)
+        ) {
+            return [
+                'status' => false,
+                'message' => __('errors.oauth_invalid_state'),
+                'code' => 400,
+            ];
+        }
+
+        $clientType = $stateData['client_type'];
+
+        if (!in_array($clientType, ['web', 'mobile'], true)) {
+            return [
+                'status' => false,
+                'message' => __('errors.oauth_invalid_state'),
+                'code' => 400,
+            ];
+        }
+
+        if (filled($providerError)) {
+            return [
+                'status' => false,
+                'message' => __('errors.oauth_access_denied', [
+                    'provider' => $provider,
+                ]),
+                'client_type' => $clientType,
+                'code' => 400,
+            ];
+        }
+
+        try {
+            $user = User::query()->find($stateData['user_id']);
+
+            if (!$user) {
+                return [
+                    'status' => false,
+                    'message' => __('errors.oauth_invalid_state'),
+                    'client_type' => $clientType,
+                    'code' => 400,
+                ];
+            }
+
+            $providerUser = $this->getProviderUser($provider, true);
+            $providerUserId = $providerUser->getId();
+
+            if (blank($providerUserId)) {
+                return [
+                    'status' => false,
+                    'message' => __('errors.oauth_invalid_user_data', [
+                        'provider' => $provider,
+                    ]),
+                    'client_type' => $clientType,
+                    'code' => 422,
+                ];
+            }
+
+            $socialAccount = $this->socialAccountService
+                ->findByProviderIdentity($provider, (string) $providerUserId);
+
+            if ($socialAccount) {
+                // This identity is already connected to another Karinja user.
+                if ($socialAccount->user_id !== $user->id) {
+                    return [
+                        'status' => false,
+                        'message' => __(
+                            'errors.oauth_account_already_connected',
+                            [
+                                'provider' => $provider
+                            ]
+                        ),
+                        'client_type' => $clientType,
+                        'code' => 409,
+                    ];
+                }
+
+                // The identity is already connected to the current user.
+                return [
+                    'status' => true,
+                    'data' => [
+                        'provider' => $provider,
+                        'already_connected' => true,
+                    ],
+                    'client_type' => $clientType,
+                    'code' => 200,
+                ];
+            }
+
+            $profileData = $this->getProviderProfileData(
+                $provider,
+                $providerUser
+            );
+
+            $providerEmail = $providerUser->getEmail();
+
+            $this->socialAccountService->connect($user, [
+                'provider' => $provider,
+                'provider_user_id' => (string) $providerUserId,
+                'provider_email' => filled($providerEmail)
+                    ? strtolower(trim($providerEmail))
+                    : null,
+                'provider_name' => $profileData['name'],
+                'avatar' => $profileData['avatar'],
+            ]);
+
+            return [
+                'status' => true,
+                'data' => [
+                    'provider' => $provider,
+                    'already_connected' => false,
+                ],
+                'client_type' => $clientType,
+                'code' => 200,
+            ];
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return [
+                'status' => false,
+                'message' => __('errors.oauth_failed', [
+                    'provider' => $provider,
+                ]),
+                'client_type' => $clientType,
                 'code' => 401,
             ];
         }

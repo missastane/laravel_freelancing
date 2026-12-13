@@ -19,6 +19,10 @@ class OAuthServiceRedirectTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.google.redirect' => 'http://localhost:8000/api/auth/oauth/google/callback',
+        ]);
+
         $this->oauthService = new OAuthService(
             app(SocialAccountService::class)
         );
@@ -50,9 +54,16 @@ class OAuthServiceRedirectTest extends TestCase
             ->once()
             ->andReturn('https://accounts.google.com/oauth/authorize');
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('google')
+            ->with(
+                \Laravel\Socialite\Two\GoogleProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/google/callback'
+                )
+            )
             ->andReturn($driver);
 
         $challenge = str_repeat('a', 43);
@@ -109,9 +120,16 @@ class OAuthServiceRedirectTest extends TestCase
             ->once()
             ->andReturn('https://accounts.google.com/oauth/authorize');
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('google')
+            ->with(
+                \Laravel\Socialite\Two\GoogleProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/google/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->redirect(
@@ -175,9 +193,16 @@ class OAuthServiceRedirectTest extends TestCase
             ->once()
             ->andThrow(new RuntimeException('Socialite redirect failed'));
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('google')
+            ->with(
+                \Laravel\Socialite\Two\GoogleProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/google/callback'
+                )
+            )
             ->andReturn($driver);
 
         try {

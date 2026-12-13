@@ -23,6 +23,11 @@ class OAuthServiceGitHubCallbackTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.github.redirect' =>
+                'http://localhost:8000/api/auth/oauth/github/callback',
+        ]);
+
         $this->oauthService = new OAuthService(
             app(SocialAccountService::class)
         );
@@ -299,9 +304,16 @@ class OAuthServiceGitHubCallbackTest extends TestCase
             ->once()
             ->andThrow(new RuntimeException('Socialite failed'));
 
-        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver')
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('github')
+            ->with(
+                \Laravel\Socialite\Two\GithubProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/github/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->callback(
@@ -355,9 +367,16 @@ class OAuthServiceGitHubCallbackTest extends TestCase
             ->once()
             ->andReturn($providerUser);
 
-        \Laravel\Socialite\Facades\Socialite::shouldReceive('driver')
+        \Laravel\Socialite\Facades\Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('github')
+            ->with(
+                \Laravel\Socialite\Two\GithubProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/github/callback'
+                )
+            )
             ->andReturn($driver);
     }
 

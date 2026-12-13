@@ -23,6 +23,11 @@ class OAuthServiceLinkedInCallbackTest extends TestCase
     {
         parent::setUp();
 
+        config([
+            'services.linkedin-openid.redirect' =>
+                'http://localhost:8000/api/auth/oauth/linkedin-openid/callback',
+        ]);
+
         $this->oauthService = new OAuthService(
             app(SocialAccountService::class)
         );
@@ -262,9 +267,16 @@ class OAuthServiceLinkedInCallbackTest extends TestCase
             ->once()
             ->andThrow(new RuntimeException('Socialite failed'));
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('linkedin-openid')
+            ->with(
+                \Laravel\Socialite\Two\LinkedInOpenIdProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/linkedin-openid/callback'
+                )
+            )
             ->andReturn($driver);
 
         $result = $this->oauthService->callback(
@@ -325,9 +337,16 @@ class OAuthServiceLinkedInCallbackTest extends TestCase
             ->once()
             ->andReturn($providerUser);
 
-        Socialite::shouldReceive('driver')
+        Socialite::shouldReceive('buildProvider')
             ->once()
-            ->with('linkedin-openid')
+            ->with(
+                \Laravel\Socialite\Two\LinkedInOpenIdProvider::class,
+                Mockery::on(
+                    fn(array $config) =>
+                        $config['redirect'] ===
+                        'http://localhost:8000/api/auth/oauth/linkedin-openid/callback'
+                )
+            )
             ->andReturn($driver);
     }
 
