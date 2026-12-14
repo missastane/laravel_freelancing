@@ -80,7 +80,7 @@ return [
    "oauth_exchange_successful" => "OAuth authentication completed successfully.",
    'connected_accounts_retrieved' => 'Connected accounts retrieved successfully.',
    'connected_account_disconnected' => 'Connected account disconnected successfully.',
-   
+   'recovery_codes_regenerated' => 'Recovery codes have been regenerated successfully.',
 
 
 ];

@@ -2,6 +2,9 @@
 
 namespace App\Http\Services\Auth;
 
+use App\Events\User\RecoveryCodesRegenerated;
+use App\Events\User\TwoFactorDisabled;
+use App\Events\User\TwoFactorEnabled;
 use App\Models\User\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -66,7 +69,7 @@ class TwoFactorService
 
     public function confirmSetup(User $user, string $code): array
     {
-        return DB::transaction(function () use ($user, $code) {
+        $result = DB::transaction(function () use ($user, $code) {
             $twoFactorAuth = $user->twoFactorAuth()
                 ->lockForUpdate()
                 ->first();
@@ -133,6 +136,12 @@ class TwoFactorService
                 ],
             ];
         });
+
+        if ($result['status']) {
+            event(new TwoFactorEnabled($user));
+        }
+
+        return $result;
     }
 
     public function disable(
@@ -140,7 +149,8 @@ class TwoFactorService
         string $password,
         string $code
     ): array {
-        return DB::transaction(function () use ($user, $password, $code) {
+
+        $result = DB::transaction(function () use ($user, $password, $code) {
             // Verify the user's current password.
             if (!Hash::check($password, $user->password)) {
                 return [
@@ -206,6 +216,12 @@ class TwoFactorService
                 'code' => 200,
             ];
         });
+
+        if ($result['status']) {
+            event(new TwoFactorDisabled($user));
+        }
+
+        return $result;
     }
 
     /**
@@ -255,6 +271,118 @@ class TwoFactorService
 
             return false;
         });
+    }
+
+    public function regenerateRecoveryCodes(
+        User $user,
+        string $password,
+        string $code,
+    ): array {
+        if (!Hash::check($password, $user->password)) {
+            return [
+                'status' => false,
+                'message' => __('errors.invalid_password'),
+            ];
+        }
+
+        $result = DB::transaction(function () use ($user, $code) {
+            $twoFactorAuth = $user->twoFactorAuth()
+                ->lockForUpdate()
+                ->first();
+
+            if (!$twoFactorAuth || !$twoFactorAuth->isEnabled()) {
+                return [
+                    'status' => false,
+                    'message' => __('errors.two_factor_not_enabled'),
+                ];
+            }
+
+            $verificationMethod = null;
+
+            // First, try TOTP verification.
+            $isValidTotp = $this->google2fa->verifyKeyNewer(
+                $twoFactorAuth->secret,
+                trim($code),
+                $twoFactorAuth->last_used_at ?? 0,
+            );
+
+            if ($isValidTotp) {
+                $verificationMethod = 'totp';
+
+                $twoFactorAuth->update([
+                    'last_used_at' => $this->google2fa->getTimestamp(),
+                ]);
+            } else {
+                // If TOTP fails, try unused recovery codes.
+                $recoveryCodes = $user->twoFactorRecoveryCodes()
+                    ->whereNull('used_at')
+                    ->lockForUpdate()
+                    ->get();
+
+                $normalizedCode = strtoupper(trim($code));
+
+                $matchedCode = $recoveryCodes->first(
+                    fn($recoveryCode) => Hash::check(
+                        $normalizedCode,
+                        $recoveryCode->code_hash,
+                    )
+                );
+
+                if (!$matchedCode) {
+                    return [
+                        'status' => false,
+                        'message' => __('errors.invalid_two_factor_code'),
+                    ];
+                }
+
+                $matchedCode->update([
+                    'used_at' => now(),
+                ]);
+
+                $verificationMethod = 'recovery_code';
+            }
+
+            // Generate 8 new recovery codes.
+            $newCodes = [];
+
+            for ($i = 0; $i < 8; $i++) {
+                $newCodes[] = strtoupper(bin2hex(random_bytes(5)));
+            }
+
+            // Remove all previous recovery codes.
+            $user->twoFactorRecoveryCodes()->delete();
+
+            // Store only hashed codes.
+            foreach ($newCodes as $newCode) {
+                $user->twoFactorRecoveryCodes()->create([
+                    'code_hash' => Hash::make($newCode),
+                ]);
+            }
+
+            return [
+                'status' => true,
+                'codes' => $newCodes,
+                'verification_method' => $verificationMethod,
+            ];
+        });
+
+        if (!$result['status']) {
+            return $result;
+        }
+
+        event(new RecoveryCodesRegenerated(
+            user: $user,
+            verificationMethod: $result['verification_method'],
+            codesCount: count($result['codes']),
+        ));
+
+        return [
+            'status' => true,
+            'message' => __('messages.recovery_codes_regenerated'),
+            'data' => [
+                'recovery_codes' => $result['codes'],
+            ],
+        ];
     }
 
 }

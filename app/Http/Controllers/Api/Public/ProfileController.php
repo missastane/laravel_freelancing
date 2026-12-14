@@ -18,7 +18,6 @@ use App\Http\Services\Profile\ProfileService;
 use App\Http\Services\User\UserService;
 use App\Traits\ApiResponseTrait;
 use Exception;
-use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class ProfileController extends Controller

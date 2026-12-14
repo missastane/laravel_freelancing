@@ -2,6 +2,9 @@
 
 namespace App\Http\Services\Profile;
 
+use App\Events\User\MobileConfirmed;
+use App\Events\User\PasswordChanged;
+use App\Events\User\UsernameChanged;
 use App\Exceptions\InvalidMobileNumberException;
 use App\Exceptions\User\LimitChangeUsernameException;
 use App\Exceptions\WrongCurrentPasswordException;
@@ -44,23 +47,33 @@ class ProfileService
         $this->userRepository->update($user, $data);
         return $user->fresh();
     }
+
     public function aboutMe(array $data)
     {
         $user = auth()->user();
         $this->userRepository->update($user, $data);
         return $user->fresh();
     }
+
     public function changePassword(array $data)
     {
         $user = auth()->user();
+
         if (!Hash::check($data['current_password'], $user->password)) {
             throw new WrongCurrentPasswordException();
         }
+
         $this->userRepository->update($user, [
             'password' => Hash::make($data['new_password'])
         ]);
-        return $user->fresh();
+
+        $user = $user->fresh();
+
+        event(new PasswordChanged($user));
+
+        return $user;
     }
+
 
     public function changeMobile(array $data)
     {
@@ -92,7 +105,7 @@ class ProfileService
             return [
                 'status' => false,
                 'data' => null,
-                'message' => __('errors.wait_for_otp',['second' => $oldOTP->timer]),
+                'message' => __('errors.wait_for_otp', ['second' => $oldOTP->timer]),
                 'code' => 429,
             ];
         }
@@ -120,7 +133,7 @@ class ProfileService
     {
         $user = auth()->user();
 
-        return DB::transaction(function () use ($token, $data, $user) {
+        $result = DB::transaction(function () use ($token, $data, $user) {
 
             $otp = $this->oTPRepository->findByUserTokenForUpdate(
                 $token,
@@ -143,6 +156,7 @@ class ProfileService
                 ];
             }
 
+            $oldMobile = $user->mobile;
             $mobile = normalizeMobile($otp->login_id);
 
             if (!$mobile) {
@@ -179,23 +193,46 @@ class ProfileService
                 'status' => true,
                 'message' => __('messages.mobile_confirmed'),
                 'data' => $user->fresh(),
+                'old_mobile' => $oldMobile,
                 'code' => 200,
             ];
         });
+
+        if ($result['status']) {
+            event(new MobileConfirmed(
+                user: $result['data'],
+                oldMobile: $result['old_mobile'],
+                newMobile: $result['data']->mobile,
+            ));
+        }
+
+        return $result;
     }
 
     public function changeUsername(array $data)
     {
         $user = auth()->user();
+
         if ($user->username_change_count >= 2) {
             throw new LimitChangeUsernameException();
         }
+
+        $oldUsername = $user->username;
+
         $this->userRepository->update($user, [
             'username' => $data['username'],
             'username_change_count' => $user->username_change_count + 1,
         ]);
 
-        return $user->fresh();
+        $user = $user->fresh();
+
+        event(new UsernameChanged(
+            user: $user,
+            oldUsername: $oldUsername,
+            newUsername: $user->username,
+        ));
+
+        return $user;
     }
 
     public function changeLocale(string $locale)

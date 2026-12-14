@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\User;
 
+use App\Events\User\SocialAccountDisconnected;
 use App\Models\User\User;
 use App\Models\User\UserSocialAccount;
 use Illuminate\Database\Eloquent\Collection;
@@ -43,7 +44,7 @@ class SocialAccountService
         User $user,
         string $provider
     ): bool {
-        return DB::transaction(function () use ($user, $provider) {
+        $result = DB::transaction(function () use ($user, $provider) {
             // Lock the user row to prevent concurrent disconnect operations.
             $lockedUser = User::query()
                 ->whereKey($user->id)
@@ -57,10 +58,9 @@ class SocialAccountService
                 ->first();
 
             if (!$account) {
-                return false;
+                return null;
             }
 
-            // A verified email provides an alternative password recovery method.
             $hasAlternativeLoginMethod =
                 $lockedUser->email_verified_at !== null;
 
@@ -77,7 +77,27 @@ class SocialAccountService
                 }
             }
 
-            return (bool) $account->delete();
+            $providerEmail = $account->provider_email;
+
+            if (!$account->delete()) {
+                return null;
+            }
+
+            return [
+                'provider_email' => $providerEmail,
+            ];
         });
+
+        if ($result === null) {
+            return false;
+        }
+
+        event(new SocialAccountDisconnected(
+            user: $user,
+            provider: $provider,
+            providerEmail: $result['provider_email'],
+        ));
+
+        return true;
     }
 }

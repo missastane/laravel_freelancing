@@ -2,6 +2,7 @@
 
 namespace App\Http\Services\Auth;
 
+use App\Events\User\SocialAccountConnected;
 use App\Http\Services\User\SocialAccountService;
 use App\Models\User\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -468,6 +469,7 @@ class OAuthService
                         'user' => $existingUser,
                         'client_type' => $clientType,
                         'code_challenge' => $codeChallenge,
+                        'provider_email' => $email,
                     ],
                     'code' => 200,
                 ];
@@ -616,15 +618,23 @@ class OAuthService
 
             $providerEmail = $providerUser->getEmail();
 
+            $normalizedProviderEmail = filled($providerEmail)
+                ? strtolower(trim($providerEmail))
+                : null;
+
             $this->socialAccountService->connect($user, [
                 'provider' => $provider,
                 'provider_user_id' => (string) $providerUserId,
-                'provider_email' => filled($providerEmail)
-                    ? strtolower(trim($providerEmail))
-                    : null,
+                'provider_email' => $normalizedProviderEmail,
                 'provider_name' => $profileData['name'],
                 'avatar' => $profileData['avatar'],
             ]);
+
+            event(new SocialAccountConnected(
+                user: $user,
+                provider: $provider,
+                providerEmail: $normalizedProviderEmail,
+            ));
 
             return [
                 'status' => true,

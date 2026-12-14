@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\RegenerateRecoveryCodesRequest;
 use App\Http\Services\Auth\TwoFactorService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
@@ -228,7 +229,6 @@ class TwoFactorController extends Controller
         );
     }
 
-
     #[OA\Post(
         path: "/api/auth/two-factor/disable",
         summary: "Disable Two-Factor Authentication",
@@ -320,6 +320,110 @@ class TwoFactorController extends Controller
             $result['data'] ?? null,
             $result['message'],
             $result['code']
+        );
+    }
+
+    #[OA\Post(
+        path: "/api/auth/two-factor/regenerate-recovery-codes",
+        summary: "Regenerate Two-Factor Recovery Codes",
+        description: "Regenerate recovery codes for the authenticated user. Requires the current password and either a valid authenticator code or an unused recovery code. All previous recovery codes are invalidated after successful regeneration. The new recovery codes are returned only once and must be stored securely by the user.",
+        security: [["bearerAuth" => []]],
+        tags: ["Authentication"],
+        parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ["password", "code"],
+                properties: [
+                    new OA\Property(
+                        property: "password",
+                        type: "string",
+                        format: "password",
+                        example: "CurrentPassword123"
+                    ),
+                    new OA\Property(
+                        property: "code",
+                        type: "string",
+                        description: "A 6-digit authenticator code or a 10-character unused recovery code.",
+                        example: "123456"
+                    ),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Recovery codes regenerated successfully. The new codes are returned only once.",
+                content: new OA\JsonContent(
+                    allOf: [
+                        new OA\Schema(ref: "#/components/schemas/SuccessResponse"),
+                        new OA\Schema(
+                            properties: [
+                                new OA\Property(
+                                    property: "data",
+                                    type: "object",
+                                    properties: [
+                                        new OA\Property(
+                                            property: "recovery_codes",
+                                            type: "array",
+                                            items: new OA\Items(
+                                                type: "string",
+                                                example: "A1B2C3D4E5"
+                                            ),
+                                            minItems: 8,
+                                            maxItems: 8
+                                        ),
+                                    ]
+                                ),
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Unauthenticated. A valid access token is required.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: "Invalid password, invalid authenticator or recovery code, two-factor authentication is not enabled, or request validation failure.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ValidationErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 500,
+                description: "Unexpected server error.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+        ]
+    )]
+    public function regenerateRecoveryCodes(
+        RegenerateRecoveryCodesRequest $request
+    ): JsonResponse {
+        $result = $this->twoFactorService->regenerateRecoveryCodes(
+            user: $request->user(),
+            password: $request->validated('password'),
+            code: $request->validated('code'),
+        );
+
+        if (!$result['status']) {
+            return $this->error(
+                message: $result['message'],
+                code: 422,
+            );
+        }
+
+        return $this->success(
+            message: $result['message'],
+            data: $result['data'],
         );
     }
 }

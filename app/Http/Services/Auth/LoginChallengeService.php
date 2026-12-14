@@ -36,7 +36,9 @@ class LoginChallengeService
         string $clientType,
         bool $rememberMe,
         ?string $ipAddress = null,
-        ?string $userAgent = null
+        ?string $userAgent = null,
+        ?string $authProvider = null,
+        ?string $providerEmail = null,
     ): string {
         $token = bin2hex(random_bytes(32));
 
@@ -48,6 +50,8 @@ class LoginChallengeService
                 'remember_me' => $rememberMe,
                 'ip_address' => $ipAddress,
                 'user_agent' => $userAgent,
+                'auth_provider' => $authProvider,
+                'provider_email' => $providerEmail,
                 'attempts' => 0,
                 'expires_at' => now()->addSeconds(self::TTL_SECONDS)->timestamp,
             ],

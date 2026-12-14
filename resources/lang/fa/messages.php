@@ -80,7 +80,7 @@ return [
   "oauth_exchange_successful" => "احراز هویت با موفقیت انجام شد.",
   'connected_accounts_retrieved' => 'حساب‌های متصل با موفقیت دریافت شدند.',
   'connected_account_disconnected' => 'حساب متصل با موفقیت قطع شد.',
-  
+  'recovery_codes_regenerated' => 'کدهای بازیابی با موفقیت مجدداً تولید شدند.',
 
 
 

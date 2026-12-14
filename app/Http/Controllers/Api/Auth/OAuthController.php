@@ -383,6 +383,9 @@ class OAuthController extends Controller
                         'trusted_device_token' => $clientType === 'web'
                             ? $request->cookie('trusted_device')
                             : null,
+
+                        'auth_provider' => $provider,
+                        'provider_email' => $data['provider_email'],
                     ]
                 );
 

@@ -3,6 +3,11 @@
 namespace App\Http\Services\User;
 
 use App\Events\TwoFactorLoginAttemptsExceeded;
+use App\Events\User\EmailChanged;
+use App\Events\User\PasswordReset;
+use App\Events\User\UserLoggedIn;
+use App\Events\User\UserLoggedOut;
+use App\Events\User\UserRegistered;
 use App\Http\Services\Auth\OAuthService;
 use App\Http\Services\Auth\RefreshTokenService;
 use App\Http\Services\Auth\TrustedDeviceService;
@@ -70,6 +75,10 @@ class UserService
             return $user;
         });
 
+        event(new UserRegistered(
+            user: $user,
+            role: $user->active_role,
+        ));
         dispatch(new SendVerificationEmail($user));
 
         return $user;
@@ -115,10 +124,12 @@ class UserService
             ) {
                 throw ValidationException::withMessages([
                     'registration_token' => [
-                        __('errors.oauth_account_already_connected',
-                        [
-                            'provider' => ''
-                        ]),
+                        __(
+                            'errors.oauth_account_already_connected',
+                            [
+                                'provider' => ''
+                            ]
+                        ),
                     ],
                 ]);
             }
@@ -180,7 +191,9 @@ class UserService
                 clientType: $clientType,
                 rememberMe: $rememberMe,
                 ipAddress: $data['ip_address'] ?? null,
-                userAgent: $data['user_agent'] ?? null
+                userAgent: $data['user_agent'] ?? null,
+                authProvider: $data['auth_provider'] ?? null,
+                providerEmail: $data['provider_email'] ?? null,
             );
 
             return [
@@ -221,6 +234,16 @@ class UserService
         $token = JWTAuth::claims([
             'sid' => $sessionData['session']->id,
         ])->fromUser($user);
+
+        event(new UserLoggedIn(
+            user: $user,
+            clientType: $clientType,
+            ipAddress: $data['ip_address'] ?? null,
+            userAgent: $data['user_agent'] ?? null,
+            trustedDevice: $trustedDevice,
+            authProvider: $data['auth_provider'] ?? null,
+            providerEmail: $data['provider_email'] ?? null,
+        ));
 
         if (!$trustedDevice) {
             $user->notify(
@@ -389,6 +412,8 @@ class UserService
                 'remember_me' => $challenge['remember_me'],
                 'ip_address' => $challenge['ip_address'],
                 'user_agent' => $challenge['user_agent'],
+                'auth_provider' => $challenge['auth_provider'] ?? null,
+                'provider_email' => $challenge['provider_email'] ?? null,
             ],
             $isTrustedDevice
         );
@@ -419,6 +444,8 @@ class UserService
             throw new \RuntimeException('Invalid authentication session.', 401);
         }
 
+        $user = auth()->user();
+
         DB::transaction(function () use ($sessionId, $userId) {
             $session = AuthSession::whereKey($sessionId)
                 ->where('user_id', $userId)
@@ -442,6 +469,12 @@ class UserService
                 ]);
             }
         });
+
+        event(new UserLoggedOut(
+            user: $user,
+            ipAddress: request()->ip(),
+            userAgent: request()->userAgent(),
+        ));
 
         // Invalidate the current access token.
         JWTAuth::invalidate($token);
@@ -563,19 +596,29 @@ class UserService
     public function resetPassword(array $data): array
     {
         try {
+            $resetUser = null;
+
             $status = Password::reset(
                 $data,
-                function ($user, $password) {
+                function ($user, $password) use (&$resetUser) {
                     DB::transaction(function () use ($user, $password) {
                         if ($user->email_verified_at === null) {
                             $this->userRepository->verifyUser($user);
                         }
-                        $this->userRepository->updatePassword($user, Hash::make($password));
+
+                        $this->userRepository->updatePassword(
+                            $user,
+                            Hash::make($password)
+                        );
                     });
+
+                    $resetUser = $user;
                 }
             );
 
             if ($status === Password::PASSWORD_RESET) {
+                event(new PasswordReset($resetUser));
+
                 return [
                     'status' => true,
                     'message' => __('messages.success_changed_password'),
@@ -604,7 +647,6 @@ class UserService
         $user = auth()->user();
         return $user;
     }
-
 
     public function requestEmailChange(
         User $user,
@@ -698,12 +740,11 @@ class UserService
         ];
     }
 
-
     public function verifyEmailChange(string $plainToken): array
     {
         $tokenHash = hash('sha256', $plainToken);
 
-        return DB::transaction(function () use ($tokenHash) {
+        $result = DB::transaction(function () use ($tokenHash) {
 
             // Find and lock the email change request.
             $emailChangeRequest = EmailChangeRequest::where(
@@ -734,6 +775,8 @@ class UserService
             $user = User::whereKey($emailChangeRequest->user_id)
                 ->lockForUpdate()
                 ->first();
+
+            $oldEmail = $user->email;
 
             if (!$user) {
                 return [
@@ -783,9 +826,20 @@ class UserService
                 'status' => true,
                 'message' => __('messages.email_changed_successfully'),
                 'data' => $user->fresh(),
+                'old_email' => $oldEmail,
                 'code' => 200,
             ];
         });
+
+        if ($result['status']) {
+            event(new EmailChanged(
+                user: $result['data'],
+                oldEmail: $result['old_email'],
+                newEmail: $result['data']->email,
+            ));
+        }
+
+        return $result;
     }
 
 

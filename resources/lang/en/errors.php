@@ -70,6 +70,7 @@ return [
     "oauth_invalid_handoff" => "The OAuth handoff code is invalid, expired, or already used.",
     'connected_account_not_found' => 'The connected account was not found.',
     'connected_account_last_login_method' => 'You cannot disconnect your last available sign-in method.',
-
+    'invalid_password' => 'The provided password is incorrect.',
+    'invalid_two_factor_code' => 'The provided authentication code is invalid or has already been used.',
 
 ];

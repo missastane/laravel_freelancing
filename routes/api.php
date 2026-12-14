@@ -40,6 +40,7 @@ use App\Http\Controllers\API\Admin\Market\ProposalController;
 use App\Http\Controllers\API\Customer\ProposalController as CustomerProposalController;
 use App\Http\Controllers\API\Admin\Market\SkillController;
 use App\Http\Controllers\Api\Public\AccountDeletionController;
+use App\Http\Controllers\Api\Public\ActivityLogController;
 use App\Http\Controllers\Api\Public\ConnectedAccountController;
 use App\Http\Controllers\API\Public\ProfileController;
 use App\Http\Controllers\Api\Admin\Setting\SettingController;
@@ -359,6 +360,11 @@ Route::middleware(['auth:api'])->group(function () {
     });
     Route::prefix('profile')->group(function () {
 
+        Route::get(
+            '/activity-logs',
+            [ActivityLogController::class, 'index']
+        );
+        
         Route::prefix('/login-alert-settings')
             ->controller(UserLoginAlertSettingController::class)
             ->group(function () {
@@ -575,6 +581,7 @@ Route::
                     Route::post('/setup', 'startSetup');
                     Route::post('/confirm', 'confirmSetup');
                     Route::post('/disable', 'disable');
+                    Route::post('/regenerate-recovery-codes', 'regenerateRecoveryCodes');
                 });
 
             Route::prefix('/trusted-devices')

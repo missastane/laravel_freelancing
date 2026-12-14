@@ -7644,6 +7644,117 @@
                 ]
             }
         },
+        "/api/auth/two-factor/regenerate-recovery-codes": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Regenerate Two-Factor Recovery Codes",
+                "description": "Regenerate recovery codes for the authenticated user. Requires the current password and either a valid authenticator code or an unused recovery code. All previous recovery codes are invalidated after successful regeneration. The new recovery codes are returned only once and must be stored securely by the user.",
+                "operationId": "5f1258b8e7935dbb3962ec7f7a110cbe",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password",
+                                    "code"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "example": "CurrentPassword123"
+                                    },
+                                    "code": {
+                                        "description": "A 6-digit authenticator code or a 10-character unused recovery code.",
+                                        "type": "string",
+                                        "example": "123456"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Recovery codes regenerated successfully. The new codes are returned only once.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "recovery_codes": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string",
+                                                                "example": "A1B2C3D4E5"
+                                                            },
+                                                            "maxItems": 8,
+                                                            "minItems": 8
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated. A valid access token is required.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid password, invalid authenticator or recovery code, two-factor authentication is not enabled, or request validation failure.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Unexpected server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/account-deletion-requests": {
             "post": {
                 "tags": [
@@ -7815,6 +7926,140 @@
                     },
                     "500": {
                         "description": "Server error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/activity-logs": {
+            "get": {
+                "tags": [
+                    "Customer-Profile",
+                    "ActivityLog"
+                ],
+                "summary": "Get User Activity Logs",
+                "description": "Returns the authenticated user's activity logs with optional filters and pagination.",
+                "operationId": "6d10637d81b2b5d76c68eba5aa73fd74",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "category",
+                        "in": "query",
+                        "description": "Filter activity logs by category.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "security",
+                                "profile",
+                                "projects",
+                                "proposals",
+                                "contracts",
+                                "payments",
+                                "messages",
+                                "system"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "severity",
+                        "in": "query",
+                        "description": "Filter activity logs by severity.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "info",
+                                "warning",
+                                "critical"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "event_key",
+                        "in": "query",
+                        "description": "Filter activity logs by event key.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 120
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of activity logs per page. Default is 15, maximum is 100.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "The page number.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully fetched activity logs",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ActivityLog"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -10649,6 +10894,52 @@
                 },
                 "type": "object"
             },
+            "ActivityLog": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 125
+                    },
+                    "event_key": {
+                        "type": "string",
+                        "example": "auth.password_reset"
+                    },
+                    "category": {
+                        "type": "string",
+                        "example": "security"
+                    },
+                    "severity": {
+                        "type": "string",
+                        "example": "warning"
+                    },
+                    "context_role": {
+                        "type": "string",
+                        "example": "freelancer",
+                        "nullable": true
+                    },
+                    "metadata": {
+                        "type": "object",
+                        "example": [],
+                        "nullable": true
+                    },
+                    "ip_address": {
+                        "type": "string",
+                        "example": "192.168.1.10",
+                        "nullable": true
+                    },
+                    "user_agent": {
+                        "type": "string",
+                        "example": "Mozilla/5.0",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-14T10:30:00Z"
+                    }
+                },
+                "type": "object"
+            },
             "AdminUser": {
                 "title": "Admin User",
                 "description": "Admin user schema extending the common user schema.",
@@ -11395,6 +11686,10 @@
         {
             "name": "Account Deletion",
             "description": "Account Deletion"
+        },
+        {
+            "name": "ActivityLog",
+            "description": "ActivityLog"
         },
         {
             "name": "Connected Accounts",
