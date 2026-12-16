@@ -28,6 +28,7 @@ class CityController extends Controller
         tags: ['City'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'province',
                 in: 'path',
@@ -116,6 +117,7 @@ class CityController extends Controller
         tags: ['City', 'City/Form'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'city',
                 in: 'path',
@@ -180,6 +182,7 @@ class CityController extends Controller
         tags: ['City'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'province',
                 in: 'path',
@@ -270,6 +273,7 @@ class CityController extends Controller
         tags: ['City'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'city',
                 in: 'path',
@@ -359,6 +363,7 @@ class CityController extends Controller
         tags: ['City'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'city',
                 in: 'path',
