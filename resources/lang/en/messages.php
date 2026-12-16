@@ -81,6 +81,12 @@ return [
    'connected_accounts_retrieved' => 'Connected accounts retrieved successfully.',
    'connected_account_disconnected' => 'Connected account disconnected successfully.',
    'recovery_codes_regenerated' => 'Recovery codes have been regenerated successfully.',
+   'country_created' => 'Country created successfully.',
+   'country_updated' => 'Country updated successfully.',
+   'country_deleted' => 'Country deleted successfully.',
+   'country_activated' => 'Country has been activated successfully.',
+   'country_deactivated' => 'Country has been deactivated successfully.',
+
 
 
 ];

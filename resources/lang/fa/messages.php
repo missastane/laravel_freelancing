@@ -81,7 +81,11 @@ return [
   'connected_accounts_retrieved' => 'حساب‌های متصل با موفقیت دریافت شدند.',
   'connected_account_disconnected' => 'حساب متصل با موفقیت قطع شد.',
   'recovery_codes_regenerated' => 'کدهای بازیابی با موفقیت مجدداً تولید شدند.',
-
+  'country_created' => 'کشور با موفقیت ایجاد شد.',
+  'country_updated' => 'اطلاعات کشور با موفقیت به‌روزرسانی شد.',
+  'country_deleted' => 'کشور با موفقیت حذف شد',
+  'country_activated' => 'کشور با موفقیت فعال شد.',
+  'country_deactivated' => 'کشور با موفقیت غیرفعال شد.',
 
 
 ];

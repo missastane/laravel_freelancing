@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\Content\CommentController;
 use App\Http\Controllers\Api\Admin\Content\FaqController;
+use App\Http\Controllers\Api\Admin\Locale\CountryController;
 use App\Http\Controllers\Api\Admin\Market\ConversationController;
 use App\Http\Controllers\Api\Admin\Market\FeatureTypeController;
 use App\Http\Controllers\Api\Admin\Market\PaymentController;
@@ -123,6 +124,17 @@ Route::prefix('admin')->middleware(['auth:api', 'admin'])->group(function () {
     });
 
     Route::prefix('locale')->group(function () {
+
+        Route::prefix('country')->group(function () {
+            Route::get('/', [CountryController::class, 'index'])->name('admin.locale.country');
+            Route::get('/options', [CountryController::class, 'options'])->name('admin.locale.country.options');
+            Route::get('/show/{country}', [CountryController::class, 'show'])->name('admin.locale.country.show');
+            Route::post('/store', [CountryController::class, 'store'])->name('admin.locale.country.store');
+            Route::put('/update/{country}', [CountryController::class, 'update'])->name('admin.locale.country.update');
+            Route::patch('/toggle-activation/{country}', [CountryController::class, 'toggleActivation'])->name('admin.locale.country.toggleActivation');
+            Route::delete('/delete/{country}', [CountryController::class, 'delete'])->name('admin.locale.country.delete');
+        });
+
         Route::prefix('province')->group(function () {
             Route::get('/', [ProvinceController::class, 'index'])->name('admin.locale.province');
             Route::get('/show/{province}', [ProvinceController::class, 'show'])->name('admin.locale.province.show');
@@ -130,6 +142,7 @@ Route::prefix('admin')->middleware(['auth:api', 'admin'])->group(function () {
             Route::put('/update/{province}', [ProvinceController::class, 'update'])->name('admin.locale.province.update');
             Route::delete('/delete/{province}', [ProvinceController::class, 'delete'])->name('admin.locale.province.delete');
         });
+
         Route::prefix('city')->group(function () {
             Route::get('/{province}', [CityController::class, 'index'])->name('admin.locale.city');
             Route::get('/show/{city}', [CityController::class, 'show'])->name('admin.locale.city.show');
@@ -352,19 +365,22 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::post('/{order}/submit-comment', [OrderCommentController::class, 'store']);
     });
+
     Route::prefix('payment')->group(function () {
         Route::post('/', [CustomerPaymentController::class, 'store'])->middleware('account.deletion');
     });
+
     Route::prefix('post')->group(function () {
         Route::post('/{post}/submit-comment', [PostCommentController::class, 'store']);
     });
+
     Route::prefix('profile')->group(function () {
 
         Route::get(
             '/activity-logs',
             [ActivityLogController::class, 'index']
         );
-        
+
         Route::prefix('/login-alert-settings')
             ->controller(UserLoginAlertSettingController::class)
             ->group(function () {
@@ -413,6 +429,7 @@ Route::middleware(['auth:api'])->group(function () {
             [AccountDeletionController::class, 'cancel']
         )->middleware('throttle:account-deletion-cancel');
     });
+
     Route::prefix('project')->group(function () {
         Route::get('/', [CustomerProjectController::class, 'index']);
         Route::get('/options', [CustomerProjectController::class, 'options']);

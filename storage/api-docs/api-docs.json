@@ -23,6 +23,9 @@
                 "operationId": "listCities",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "province",
                         "in": "path",
                         "description": "Province ID to fetch its Cities",
@@ -140,6 +143,9 @@
                 "operationId": "showCity",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "city",
                         "in": "path",
                         "description": "ID of the City to show",
@@ -221,6 +227,9 @@
                 "description": "This method creates a new `City` for the province and stores it.",
                 "operationId": "storeCity",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "province",
                         "in": "path",
@@ -334,6 +343,9 @@
                 "operationId": "updateCity",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "city",
                         "in": "path",
                         "description": "ID of the City to update",
@@ -446,6 +458,9 @@
                 "operationId": "deleteCity",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "city",
                         "in": "path",
                         "description": "The ID of the City to be deleted",
@@ -520,6 +535,645 @@
                 ]
             }
         },
+        "/api/admin/locale/country": {
+            "get": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Retrieve list of all Countries",
+                "description": "Retrieve a paginated list of all `Countries`, with optional search by name or country code.",
+                "operationId": "listCountries",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of countries per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by country name or code",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Iran"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A paginated list of Countries",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/CountrySchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/options": {
+            "get": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Retrieve active countries options",
+                "description": "Retrieve a list of active countries for selection fields. Only id, name, and code are returned. This endpoint does not support pagination or search.",
+                "operationId": "getCountryOptions",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "List of active countries options",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/CountryOptionSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/show/{country}": {
+            "get": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Retrieve a specific Country",
+                "description": "Retrieve details of a specific `Country` by its ID.",
+                "operationId": "showCountry",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "description": "Country ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Country details retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CountrySchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid authentication token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Country not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/store": {
+            "post": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Create a new Country",
+                "description": "This method creates a new `Country` and stores it.",
+                "operationId": "storeCountry",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountryRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Successful Country creation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CountrySchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/update/{country}": {
+            "put": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Updates an existing Country",
+                "description": "This method updates an existing `Country` and saves the changes.",
+                "operationId": "updateCountry",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "description": "ID of the Country to update",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CountryRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Successful Country update",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CountrySchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid authentication token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Country not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/toggle-activation/{country}": {
+            "patch": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Toggle country activation status",
+                "description": "Toggles the activation status of a country. Active countries are available for selection, while inactive countries are excluded.",
+                "operationId": "034d87f50e027fd95b8f411c2abd9046",
+                "parameters": [
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "description": "Country ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Country activation status toggled successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/CountrySchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid authentication token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Country not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/locale/country/delete/{country}": {
+            "delete": {
+                "tags": [
+                    "Country"
+                ],
+                "summary": "Delete a Country",
+                "description": "This endpoint allows the user to delete an existing Country. A Country cannot be deleted if it has associated Provinces.",
+                "operationId": "deleteCountry",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country",
+                        "in": "path",
+                        "description": "The ID of the Country to be deleted",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Country deleted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated or invalid authentication token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Country not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Country cannot be deleted because it has associated Provinces.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/admin/locale/province": {
             "get": {
                 "tags": [
@@ -529,6 +1183,19 @@
                 "description": "Retrieve list of all `Provinces`",
                 "operationId": "listProvinces",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country_id",
+                        "in": "query",
+                        "description": "Id of Country",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
                     {
                         "name": "page",
                         "in": "query",
@@ -606,6 +1273,16 @@
                                 }
                             }
                         }
+                    },
+                    "422": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -623,12 +1300,17 @@
                 "summary": "Create new Province",
                 "description": "This method creates a new `Province`.",
                 "operationId": "storeProvince",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ProvinceRequestSchema"
+                                "$ref": "#/components/schemas/ProvinceStoreRequestSchema"
                             }
                         }
                     }
@@ -684,7 +1366,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
                                 }
                             }
                         }
@@ -717,6 +1399,9 @@
                 "description": "Returns the `Province` details and provides details for the edit method.",
                 "operationId": "showProvince",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "province",
                         "in": "path",
@@ -800,6 +1485,9 @@
                 "operationId": "updateProvince",
                 "parameters": [
                     {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
                         "name": "province",
                         "in": "path",
                         "description": "The ID of the Province to be updated",
@@ -816,7 +1504,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/ProvinceRequestSchema"
+                                "$ref": "#/components/schemas/ProvinceUpdateRequestSchema"
                             }
                         }
                     }
@@ -879,7 +1567,7 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
                                 }
                             }
                         }
@@ -911,6 +1599,9 @@
                 "description": "This endpoint allows the user to `delete an existing Province`.",
                 "operationId": "deleteProvince",
                 "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
                     {
                         "name": "province",
                         "in": "path",
@@ -9920,13 +10611,54 @@
                 },
                 "type": "object"
             },
-            "ProvinceRequestSchema": {
+            "CountryRequestSchema": {
                 "required": [
                     "name"
                 ],
                 "properties": {
                     "name": {
-                        "description": "Only Persian letters and spaces are allowed. Any other character results in a validation error.",
+                        "type": "string",
+                        "example": "Iran",
+                        "maxLength": 100,
+                        "minLength": 2
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "IR",
+                        "nullable": true,
+                        "maxLength": 2,
+                        "minLength": 2
+                    }
+                },
+                "type": "object"
+            },
+            "ProvinceStoreRequestSchema": {
+                "required": [
+                    "name",
+                    "country_id"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Only Persian letters and spaces are allowed.",
+                        "type": "string",
+                        "pattern": "^[\\x{0600}-\\x{06FF}\\s]+$",
+                        "example": "بوشهر"
+                    },
+                    "country_id": {
+                        "description": "ID of the country this province belongs to.",
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ProvinceUpdateRequestSchema": {
+                "required": [
+                    "name"
+                ],
+                "properties": {
+                    "name": {
+                        "description": "Only Persian letters and spaces are allowed.",
                         "type": "string",
                         "pattern": "^[\\x{0600}-\\x{06FF}\\s]+$",
                         "example": "بوشهر"
@@ -10697,6 +11429,58 @@
                 },
                 "type": "object"
             },
+            "CountryOptionSchema": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Iran"
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "IR"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    }
+                },
+                "type": "object"
+            },
+            "CountrySchema": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Iran"
+                    },
+                    "code": {
+                        "type": "string",
+                        "example": "IR"
+                    },
+                    "is_active": {
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-15T08:30:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-15T08:30:00Z"
+                    }
+                },
+                "type": "object"
+            },
             "ProvinceSchema": {
                 "properties": {
                     "id": {
@@ -10706,6 +11490,10 @@
                     "name": {
                         "type": "string",
                         "example": "تهران"
+                    },
+                    "country_id": {
+                        "type": "integer",
+                        "example": 1
                     },
                     "created_at": {
                         "description": "Creation datetime",
@@ -11614,6 +12402,10 @@
         {
             "name": "City/Form",
             "description": "City/Form"
+        },
+        {
+            "name": "Country",
+            "description": "Country"
         },
         {
             "name": "Province",

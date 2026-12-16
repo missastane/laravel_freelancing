@@ -102,7 +102,7 @@ return [
         'system_name' => 'The :attribute field must start with an English letter and contain only English letters, numbers, and underscores.',
         'persian_title' => 'The Persian title may only contain Persian letters, Persian digits, and spaces.',
         'english_title' => 'The English title may only contain English letters, digits, and spaces.',
-        
+        'country_code' => 'The country code must consist of exactly two uppercase English letters.',
     ),
 
     /*
