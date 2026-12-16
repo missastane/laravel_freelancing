@@ -15,6 +15,12 @@ class ProvinceRequest extends FormRequest
 
     public function rules(): array
     {
+        $province = $this->route('province');
+
+        $countryId = $province
+            ? $province->country_id
+            : $this->input('country_id');
+
         return [
             'name' => [
                 'required',
@@ -23,8 +29,21 @@ class ProvinceRequest extends FormRequest
                 'max:120',
                 new NameRule(),
                 Rule::unique('provinces', 'name')
-                    ->ignore($this->route('province')),
+                    ->where('country_id', $countryId)
+                    ->ignore($province?->id),
             ],
+
+            'country_id' => $province
+                ? ['prohibited']
+                : ['required', 'integer', 'exists:countries,id'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'نام استان',
+            'country_id' => 'کشور',
         ];
     }
 }

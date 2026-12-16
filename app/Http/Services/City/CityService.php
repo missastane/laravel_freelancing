@@ -6,7 +6,6 @@ use App\Models\Locale\City;
 use App\Models\Locale\Province;
 use App\Repositories\Contracts\Locale\CityRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Contracts\Pagination\Paginator;
 
 class CityService
 {

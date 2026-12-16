@@ -6,6 +6,7 @@ use App\Models\Locale\Province;
 use App\Repositories\Contracts\Locale\ProvinceRepositoryInterface;
 use App\Repositories\Eloquent\BaseRepository;
 use App\Traits\HasCRUDTrait;
+use Illuminate\Contracts\Pagination\Paginator;
 use Illuminate\Database\Eloquent\Collection;
 
 class ProvinceRepository extends BaseRepository implements ProvinceRepositoryInterface
@@ -16,9 +17,26 @@ class ProvinceRepository extends BaseRepository implements ProvinceRepositoryInt
         parent::__construct($model);
     }
 
+    public function getByCountry(
+        int $countryId,
+        int $perPage = 15,
+        ?string $search = null
+    ): Paginator {
+        $query = $this->model->newQuery()
+            ->where('country_id', $countryId);
+
+        if (!empty($search)) {
+            $query->search($search);
+        }
+
+        return $query
+            ->orderBy('name')
+            ->paginate($perPage);
+    }
+
     public function provinceOption(): Collection
     {
-        return $this->model->query()->select('id','name')->orderBy('name')->get();
+        return $this->model->query()->select('id', 'name')->orderBy('name')->get();
     }
 
 

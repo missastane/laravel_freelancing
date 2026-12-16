@@ -15,8 +15,13 @@ class ProvinceResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'province_id' => $this->id,
-            'province_name' => $this->name,
+            'id' => $this->id,
+            'name' => $this->name,
+            'country' => [
+                'id' => $this->country_id,
+                'name' => $this->country?->name,
+                'code' => $this->country?->code,
+            ],
             'cities' => [
                 $this->cities
                 ? $this->cities->map(function ($city) {

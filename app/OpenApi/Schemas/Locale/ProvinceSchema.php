@@ -10,6 +10,16 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: 1),
         new OA\Property(property: 'name', type: 'string', example: 'تهران'),
+          new OA\Property(
+            property: "country",
+            type: "object",
+            properties: [
+                new OA\Property(property: "id", type: "integer", example: 1),
+                new OA\Property(property: "name", type: "string", example: "Iran"),
+                new OA\Property(property: "code", type: "string", example: "IR"),
+
+            ]
+        ),
         new OA\Property(
             property: 'created_at',
             type: 'string',

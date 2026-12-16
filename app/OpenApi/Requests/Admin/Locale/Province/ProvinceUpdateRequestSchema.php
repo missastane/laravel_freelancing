@@ -5,7 +5,7 @@ namespace App\OpenApi\Requests\Admin\Locale\Province;
 use OpenApi\Attributes as OA;
 
 #[OA\Schema(
-    schema: 'ProvinceRequestSchema',
+    schema: 'ProvinceUpdateRequestSchema',
     type: 'object',
     required: ['name'],
     properties: [
@@ -13,11 +13,11 @@ use OpenApi\Attributes as OA;
             property: 'name',
             type: 'string',
             pattern: '^[\x{0600}-\x{06FF}\s]+$',
-            description: 'Only Persian letters and spaces are allowed. Any other character results in a validation error.',
+            description: 'Only Persian letters and spaces are allowed.',
             example: 'بوشهر'
         ),
     ]
 )]
-class ProvinceRequestSchema
+class ProvinceUpdateRequestSchema
 {
 }

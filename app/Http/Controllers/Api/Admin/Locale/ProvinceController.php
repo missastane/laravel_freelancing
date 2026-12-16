@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Api\Admin\Locale;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\Locale\ProvinceIndexRequest;
 use App\Http\Requests\Admin\Locale\ProvinceRequest;
-use App\Http\Requests\SearchRequest;
+use App\Http\Resources\Locale\ProvinceResource;
 use App\Http\Services\Province\ProvinceService;
 use App\Models\Locale\Province;
 use App\Traits\ApiResponseTrait;
 use Exception;
-use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class ProvinceController extends Controller
@@ -27,6 +27,14 @@ class ProvinceController extends Controller
         tags: ['Province'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
+            new OA\Parameter(
+                name: 'country_id',
+                in: 'query',
+                required: false,
+                description: 'Id of Country',
+                schema: new OA\Schema(type: 'integer', example: 1)
+            ),
             new OA\Parameter(
                 name: 'page',
                 in: 'query',
@@ -83,14 +91,28 @@ class ProvinceController extends Controller
                     ref: '#/components/schemas/ErrorResponse'
                 )
             ),
+            new OA\Response(
+                response: 422,
+                description: 'Validation error',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ValidationErrorResponse'
+                )
+            )
         ]
     )]
-    public function index(SearchRequest $request)
+    public function index(ProvinceIndexRequest $request)
     {
         $perPage = $request->integer('per_page', 15);
         $search = $request->validated('search');
-        $provinces = $this->provinceService->getProvinces($perPage, $search);
-        return $this->success($provinces);
+        $countryId = $request->integer('country_id') ?: null;
+
+        $provinces = $this->provinceService->getProvinces(
+            perPage: $perPage,
+            search: $search,
+            countryId: $countryId
+        );
+
+        return $this->success($provinces, resource: ProvinceResource::class);
     }
 
     #[OA\Post(
@@ -100,10 +122,13 @@ class ProvinceController extends Controller
         operationId: 'storeProvince',
         tags: ['Province'],
         security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale")
+        ],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                ref: '#/components/schemas/ProvinceRequestSchema'
+                ref: '#/components/schemas/ProvinceStoreRequestSchema'
             )
         ),
         responses: [
@@ -145,7 +170,7 @@ class ProvinceController extends Controller
                 response: 422,
                 description: 'Validation error',
                 content: new OA\JsonContent(
-                    ref: '#/components/schemas/ErrorResponse'
+                    ref: '#/components/schemas/ValidationErrorResponse'
                 )
             ),
             new OA\Response(
@@ -162,7 +187,12 @@ class ProvinceController extends Controller
         try {
             $inputs = $request->all();
             $province = $this->provinceService->storeProvince($inputs);
-            return $this->success($province, __('messages.province_created'), 201);
+            return $this->success(
+                $province,
+                __('messages.province_created'),
+                201,
+                ProvinceResource::class
+            );
         } catch (Exception $e) {
             return $this->error($e->getMessage());
         }
@@ -176,6 +206,7 @@ class ProvinceController extends Controller
         tags: ['Province', 'Province/Form'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'province',
                 in: 'path',
@@ -227,7 +258,7 @@ class ProvinceController extends Controller
     )]
     public function show(Province $province)
     {
-        return $this->success($this->provinceService->showProvince($province));
+        return $this->success($this->provinceService->showProvince($province), resource: ProvinceResource::class);
     }
 
     #[OA\Put(
@@ -238,6 +269,7 @@ class ProvinceController extends Controller
         tags: ['Province'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'province',
                 in: 'path',
@@ -249,7 +281,7 @@ class ProvinceController extends Controller
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                ref: '#/components/schemas/ProvinceRequestSchema'
+                ref: '#/components/schemas/ProvinceUpdateRequestSchema'
             )
         ),
         responses: [
@@ -295,7 +327,7 @@ class ProvinceController extends Controller
                 response: 422,
                 description: 'Validation error',
                 content: new OA\JsonContent(
-                    ref: '#/components/schemas/ErrorResponse'
+                    ref: '#/components/schemas/ValidationErrorResponse'
                 )
             ),
             new OA\Response(
@@ -313,7 +345,7 @@ class ProvinceController extends Controller
             $inputs = $request->all();
             $this->provinceService->updateProvince($province, $inputs);
 
-            return $this->success($province, __('messages.province_updated'));
+            return $this->success($province, __('messages.province_updated'), resource: ProvinceResource::class);
         } catch (Exception $e) {
             return $this->error($e->getMessage());
         }
@@ -327,6 +359,7 @@ class ProvinceController extends Controller
         tags: ['Province'],
         security: [['bearerAuth' => []]],
         parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
             new OA\Parameter(
                 name: 'province',
                 in: 'path',

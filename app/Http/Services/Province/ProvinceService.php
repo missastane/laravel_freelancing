@@ -8,15 +8,28 @@ use Illuminate\Contracts\Pagination\Paginator;
 
 class ProvinceService
 {
-    public function __construct(protected ProvinceRepositoryInterface $provinceRepository)
-    {
+    public function __construct(
+        protected ProvinceRepositoryInterface $provinceRepository
+    ) {
     }
 
-    public function getProvinces(int $perPage = 15, string $search = null): Paginator
-    {
+    public function getProvinces(
+        int $perPage = 15,
+        ?string $search = null,
+        ?int $countryId = null
+    ): Paginator {
+        if ($countryId !== null) {
+            return $this->provinceRepository->getByCountry(
+                countryId: $countryId,
+                perPage: $perPage,
+                search: $search
+            );
+        }
+
         return $this->provinceRepository->all(
+            relations: ["country"],
             perPage: $perPage,
-            sort: "name",
+            sort: 'name',
             search: $search,
             searchScope: 'search'
         );
@@ -24,7 +37,7 @@ class ProvinceService
 
     public function showProvince(Province $province): Province
     {
-        return $this->provinceRepository->showWithRelations($province);
+        return $this->provinceRepository->showWithRelations($province, ['country']);
     }
 
     public function storeProvince(array $data): Province

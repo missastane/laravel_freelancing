@@ -8,5 +8,10 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface ProvinceRepositoryInterface extends BaseRepositoryInterface
 {
+    public function getByCountry(
+        int $countryId,
+        int $perPage = 15,
+        ?string $search = null
+    ): Paginator;
     public function provinceOption(): Collection;
 }
