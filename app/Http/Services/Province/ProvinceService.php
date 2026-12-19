@@ -35,6 +35,11 @@ class ProvinceService
         );
     }
 
+    public function provinceOptions(int $countryId = null)
+    {
+        return $this->provinceRepository->provinceOption($countryId);
+    }
+
     public function showProvince(Province $province): Province
     {
         return $this->provinceRepository->showWithRelations($province, ['country']);

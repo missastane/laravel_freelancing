@@ -13,5 +13,5 @@ interface ProvinceRepositoryInterface extends BaseRepositoryInterface
         int $perPage = 15,
         ?string $search = null
     ): Paginator;
-    public function provinceOption(): Collection;
+    public function provinceOption(?int $countryId = null): Collection;
 }

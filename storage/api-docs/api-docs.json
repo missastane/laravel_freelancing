@@ -9120,7 +9120,7 @@
                                             "$ref": "#/components/schemas/SuccessResponse"
                                         },
                                         {
-                                            "$ref": "#/components/schemas/User"
+                                            "$ref": "#/components/schemas/ProfessionalProfile"
                                         }
                                     ]
                                 }
@@ -9155,14 +9155,88 @@
                 ]
             }
         },
+        "/api/profile/{username}": {
+            "get": {
+                "tags": [
+                    "Customer-Profile"
+                ],
+                "summary": "Get Public Professional Profile",
+                "description": "Returns the public professional profile of a user identified by username.",
+                "operationId": "4ba0b2844c6408cfa948c07f55942753",
+                "parameters": [
+                    {
+                        "name": "username",
+                        "in": "path",
+                        "description": "Username of the profile owner",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "john_doe"
+                        }
+                    },
+                    {
+                        "name": "role",
+                        "in": "query",
+                        "description": "Role of user",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "example": "freelancer"
+                        }
+                    },
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully fetched professional profile",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "$ref": "#/components/schemas/ProfessionalProfile"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized. Access is denied when the profile visibility is set to `platform` and the requester is a guest, or when it is set to `private` and the requester is not the profile owner.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "User not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
         "/api/profile/update": {
-            "post": {
+            "patch": {
                 "tags": [
                     "Customer-Profile"
                 ],
                 "summary": "Updates profile information",
                 "description": "This method updates `Profile Information` and saves it.",
-                "operationId": "6505412937ab896d0e3ec7598f60a12f",
+                "operationId": "61b1b5695109110a6d5145271ac1a8dd",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
@@ -9268,13 +9342,13 @@
             }
         },
         "/api/profile/about-me": {
-            "put": {
+            "patch": {
                 "tags": [
                     "Customer-Profile"
                 ],
                 "summary": "Store or Update about-me details by customers",
                 "description": "In this method customers can Store or Update about-me details",
-                "operationId": "f4cddb220bc92d81e83cddeba79494a4",
+                "operationId": "16d01f8ac3038d5e049e4a458348459e",
                 "parameters": [
                     {
                         "$ref": "#/components/parameters/XLocale"
@@ -9852,6 +9926,226 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/location-options": {
+            "get": {
+                "tags": [
+                    "Customer-Profile"
+                ],
+                "summary": "Get location options",
+                "description": "Returns available countries, provinces, and cities for the authenticated user's profile location form. Only active countries are returned. Provinces can optionally be filtered by country_id, and cities can optionally be filtered by province_id. Both filters work independently. If both parameters are provided, province_id must belong to the specified country_id.",
+                "operationId": "2257b813822fa19ec7b85d177d58e3d9",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country_id",
+                        "in": "query",
+                        "description": "Optional country ID used to filter provinces. If omitted, all provinces are returned. When provided, only provinces belonging to the specified country are returned.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "province_id",
+                        "in": "query",
+                        "description": "Optional province ID used to filter cities. If omitted, all cities are returned. When provided, only cities belonging to the specified province are returned. If country_id is also provided, the specified province must belong to that country.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Location options retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "countries": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/CountryOptionSchema"
+                                                            }
+                                                        },
+                                                        "provinces": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/ProvinceOptionSchema"
+                                                            }
+                                                        },
+                                                        "cities": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/CityOptionSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. Returned when country_id or province_id is invalid, or when province_id does not belong to the specified country_id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/location": {
+            "patch": {
+                "tags": [
+                    "Customer-Profile"
+                ],
+                "summary": "Change authenticated user's location",
+                "description": "Creates or updates the authenticated user's profile location. If the user does not have an existing location record, a new record is created; otherwise, the existing record is updated. country_id is required, while province_id and city_id are optional. If province_id is provided, it must belong to the selected country. If city_id is provided, it must belong to the selected province.",
+                "operationId": "a119121f3676c578299a96b1b86a22f6",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "country_id"
+                                ],
+                                "properties": {
+                                    "country_id": {
+                                        "description": "ID of the selected active country. This field is required.",
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "province_id": {
+                                        "description": "ID of the selected province. This field is optional. If provided, the province must belong to the selected country.",
+                                        "type": "integer",
+                                        "example": 5,
+                                        "nullable": true
+                                    },
+                                    "city_id": {
+                                        "description": "ID of the selected city. This field is optional. If provided, the city must belong to the selected province. Therefore, province_id must also be provided.",
+                                        "type": "integer",
+                                        "example": 25,
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User location created or updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/User"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. Returned when country_id is missing or invalid, the selected country is inactive, province_id does not belong to country_id, or city_id does not belong to province_id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
                                 }
                             }
                         }
@@ -11400,6 +11694,23 @@
                 },
                 "type": "object"
             },
+            "CityOptionSchema": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "رشت"
+                    },
+                    "province_id": {
+                        "type": "integer",
+                        "example": 3
+                    }
+                },
+                "type": "object"
+            },
             "CitySchema": {
                 "properties": {
                     "id": {
@@ -11481,7 +11792,7 @@
                 },
                 "type": "object"
             },
-            "ProvinceSchema": {
+            "ProvinceOptionSchema": {
                 "properties": {
                     "id": {
                         "type": "integer",
@@ -11494,6 +11805,36 @@
                     "country_id": {
                         "type": "integer",
                         "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ProvinceSchema": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "تهران"
+                    },
+                    "country": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Iran"
+                            },
+                            "code": {
+                                "type": "string",
+                                "example": "IR"
+                            }
+                        },
+                        "type": "object"
                     },
                     "created_at": {
                         "description": "Creation datetime",
@@ -11884,6 +12225,100 @@
                 },
                 "type": "object"
             },
+            "ProfessionalProfile": {
+                "title": "Professional Profile info",
+                "description": "User Professional Profile schema",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "username": {
+                        "type": "string",
+                        "example": "ایمان"
+                    },
+                    "first_name": {
+                        "type": "string",
+                        "example": "ایمان",
+                        "nullable": true
+                    },
+                    "last_name": {
+                        "type": "string",
+                        "example": "مدائنی",
+                        "nullable": true
+                    },
+                    "avatar_photo": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "/path/image.jpg",
+                        "nullable": true
+                    },
+                    "active_role": {
+                        "type": "string",
+                        "example": "کارفرما"
+                    },
+                    "about_me": {
+                        "type": "string",
+                        "example": "رشته اصلی من ریاضی است",
+                        "nullable": true
+                    },
+                    "location": {
+                        "description": "User's profile location. Each location component is nullable if it has not been selected.",
+                        "properties": {
+                            "country": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CountryOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            },
+                            "province": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvinceOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            },
+                            "city": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CityOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "created_at": {
+                        "description": "creation datetime",
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-22T10:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
             "RoleSchema": {
                 "properties": {
                     "id": {
@@ -12097,6 +12532,54 @@
                         "type": "string",
                         "example": "رشته اصلی من ریاضی است",
                         "nullable": true
+                    },
+                    "location": {
+                        "description": "User's profile location. Each location component is nullable if it has not been selected.",
+                        "properties": {
+                            "country": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CountryOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            },
+                            "province": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/ProvinceOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            },
+                            "city": {
+                                "oneOf": [
+                                    {
+                                        "$ref": "#/components/schemas/CityOptionSchema"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
+                                    }
+                                ]
+                            }
+                        },
+                        "type": "object"
                     },
                     "two_factor_enabled": {
                         "description": "Whether two-factor authentication is enabled for the user.",

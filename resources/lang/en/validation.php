@@ -103,6 +103,8 @@ return [
         'persian_title' => 'The Persian title may only contain Persian letters, Persian digits, and spaces.',
         'english_title' => 'The English title may only contain English letters, digits, and spaces.',
         'country_code' => 'The country code must consist of exactly two uppercase English letters.',
+        'username_only' => 'The :attribute field may only contain letters, numbers, hyphens, and underscores (_).',
+
     ),
 
     /*

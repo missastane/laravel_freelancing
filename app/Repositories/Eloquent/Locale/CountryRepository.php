@@ -20,8 +20,8 @@ class CountryRepository extends BaseRepository implements CountryRepositoryInter
     {
         return $this->model
             ->query()
-            ->select('id', 'name', 'code', 'is_active')
             ->active()
+            ->select('id', 'name', 'code', 'is_active')
             ->orderBy('name')
             ->get();
     }

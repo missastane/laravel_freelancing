@@ -34,9 +34,13 @@ class ProvinceRepository extends BaseRepository implements ProvinceRepositoryInt
             ->paginate($perPage);
     }
 
-    public function provinceOption(): Collection
+    public function provinceOption(?int $countryId = null): Collection
     {
-        return $this->model->query()->select('id', 'name')->orderBy('name')->get();
+        return $this->model->query()
+            ->country($countryId)
+            ->select('id', 'name', 'country_id')
+            ->orderBy('name')
+            ->get();
     }
 
 

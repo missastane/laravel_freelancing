@@ -20,7 +20,7 @@ return new class extends Migration {
             $table->enum('profile_visibility', ['public', 'platform', 'private'])
                 ->nullable();
 
-            $table->boolean('allow_search_indexing')->default(true);
+            $table->boolean('allow_search_indexing')->default(false);
 
             $table->boolean('show_hourly_rate')->nullable();
             $table->boolean('show_availability')->nullable();

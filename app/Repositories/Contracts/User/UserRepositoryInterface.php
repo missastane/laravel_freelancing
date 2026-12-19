@@ -24,6 +24,7 @@ interface UserRepositoryInterface extends
   public function getUsers(int $type, null|string $search, int $perPage);
   public function getAdmins();
   public function showUser(User $user);
+  public function showByUsername(string $username);
   public function toggleActivation(User $user): string|null;
   public function getFreelancerWithSkills(array $skills): Collection|null;
   public function getproposedFreelancers(Project $project): Collection|null;

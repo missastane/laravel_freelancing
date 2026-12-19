@@ -35,6 +35,12 @@ class ProfileService
         $user = $this->userRepository->showUser(auth()->user());
         return $user;
     }
+
+    public function getByUsername(string $username)
+    {
+        return $this->userRepository->showByUsername($username);
+    }
+
     public function updateProfile(array $data)
     {
         $user = auth()->user();
@@ -253,6 +259,22 @@ class ProfileService
         App::setLocale($locale);
 
         return $user;
+    }
+
+    public function changeLocation(array $data)
+    {
+        $user = auth()->user();
+
+        $user->location()->updateOrCreate(
+            ['user_id' => $user->id],
+            [
+                'country_id' => $data['country_id'],
+                'province_id' => $data['province_id'] ?? null,
+                'city_id' => $data['city_id'] ?? null,
+            ]
+        );
+
+        return $user->fresh()->load('location.country', 'location.province', 'location.city');
     }
 
 }

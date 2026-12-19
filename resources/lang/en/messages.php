@@ -86,6 +86,8 @@ return [
    'country_deleted' => 'Country deleted successfully.',
    'country_activated' => 'Country has been activated successfully.',
    'country_deactivated' => 'Country has been deactivated successfully.',
+   'location_updated' => 'Location updated successfully.',
+   
 
 
 

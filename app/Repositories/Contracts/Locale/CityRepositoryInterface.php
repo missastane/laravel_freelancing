@@ -9,6 +9,7 @@ use App\Repositories\Contracts\DeletableRepositoryInterface;
 use App\Repositories\Contracts\ShowableRepositoryInterface;
 use App\Repositories\Contracts\UpdatableRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 interface CityRepositoryInterface extends
     ShowableRepositoryInterface,
@@ -21,5 +22,7 @@ interface CityRepositoryInterface extends
         int $perPage = 15,
         null|string $search = null
     ): LengthAwarePaginator;
+    public function cityOption(?int $provinceId = null): Collection;
     public function showCity(City $city);
+    
 }

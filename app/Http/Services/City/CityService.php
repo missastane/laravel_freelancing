@@ -31,6 +31,11 @@ class CityService
         return $this->cityRepository->showCity($city);
     }
 
+    public function cityOptions(int $provinceId = null)
+    {
+        return $this->cityRepository->cityOption($provinceId);
+    }
+
     public function storeCity(array $data): City
     {
         return $this->cityRepository->create($data);

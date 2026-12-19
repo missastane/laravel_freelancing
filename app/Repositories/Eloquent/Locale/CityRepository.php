@@ -11,6 +11,7 @@ use App\Traits\HasDeleteTrait;
 use App\Traits\HasShowTrait;
 use App\Traits\HasUpdateTrait;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 
 class CityRepository extends BaseRepository implements CityRepositoryInterface
 {
@@ -33,6 +34,15 @@ class CityRepository extends BaseRepository implements CityRepositoryInterface
             ->search($search)
             ->orderBy('name', 'asc')
             ->paginate($perPage);
+    }
+
+    public function cityOption(?int $provinceId = null): Collection
+    {
+        return $this->model->query()
+            ->province($provinceId)
+            ->select('id', 'name', 'province_id')
+            ->orderBy('name')
+            ->get();
     }
 
     public function showCity(City $city)

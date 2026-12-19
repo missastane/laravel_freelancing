@@ -29,6 +29,28 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: "active_role", type: "string", example: "کارفرما"),
         new OA\Property(property: "about_me", type: "string", example: "رشته اصلی من ریاضی است", nullable: true),
         new OA\Property(
+            property: "location",
+            description: "User's profile location. Each location component is nullable if it has not been selected.",
+            type: "object",
+            properties: [
+                new OA\Property(
+                    property: "country",
+                    ref: "#/components/schemas/CountryOptionSchema",
+                    nullable: true
+                ),
+                new OA\Property(
+                    property: "province",
+                    ref: "#/components/schemas/ProvinceOptionSchema",
+                    nullable: true
+                ),
+                new OA\Property(
+                    property: "city",
+                    ref: "#/components/schemas/CityOptionSchema",
+                    nullable: true
+                ),
+            ]
+        ),
+        new OA\Property(
             property: "two_factor_enabled",
             description: "Whether two-factor authentication is enabled for the user.",
             type: "boolean",

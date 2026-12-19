@@ -49,6 +49,24 @@ class UserService
     ) {
     }
 
+    private function assignRoleWithPrivacySettings(User $user, string $role): void
+    {
+        $this->roleRepository->firstOrCreate($role);
+
+        $user->assignRole($role);
+
+        $user->rolePrivacySettings()->firstOrCreate(
+            ['role' => $role],
+            [
+                'profile_visibility' => 'private',
+                'allow_search_indexing' => false,
+                'show_hourly_rate' => false,
+                'show_availability' => false,
+                'show_company_profile' => false,
+            ]
+        );
+    }
+
     public function registerUser(array $data)
     {
         $username = Str::random(16);
@@ -62,8 +80,7 @@ class UserService
                 'password' => Hash::make($data['password']),
             ]);
 
-            $this->roleRepository->firstOrCreate($user->active_role);
-            $user->assignRole($user->active_role);
+            $this->assignRoleWithPrivacySettings($user, $user->active_role);
 
             $this->walletRepository->create([
                 'user_id' => $user->id,
@@ -145,8 +162,7 @@ class UserService
                 'email_verified_at' => now(),
             ]);
 
-            $this->roleRepository->firstOrCreate($activeRole);
-            $user->assignRole($activeRole);
+            $this->assignRoleWithPrivacySettings($user, $activeRole);
 
             $this->walletRepository->create([
                 'user_id' => $user->id,

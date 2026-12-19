@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Profile;
 
+use App\Rules\PlainTextRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class AboutMeRequest extends FormRequest
@@ -22,11 +23,21 @@ class AboutMeRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'gender' => 'required|in:1,2',
-            'about_me' => 'required|string|min:10|max:500|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي.,،\.?؟! ]+$/u'
+            'gender' => [
+                'sometimes',
+                'required',
+                'in:1,2',
+            ],
+            'about_me' => [
+                'sometimes',
+                'required',
+                'string',
+                'max:500',
+                new PlainTextRule(),
+            ],
         ];
     }
-     public function attributes()
+    public function attributes()
     {
         return [
             'gender' => 'جنسیت',

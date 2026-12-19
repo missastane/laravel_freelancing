@@ -86,6 +86,8 @@ return [
   'country_deleted' => 'کشور با موفقیت حذف شد',
   'country_activated' => 'کشور با موفقیت فعال شد.',
   'country_deactivated' => 'کشور با موفقیت غیرفعال شد.',
+  'location_updated' => 'موقعیت مکانی با موفقیت به‌روزرسانی شد.',
+  
 
 
 ];

@@ -251,6 +251,11 @@ class User extends Authenticatable implements JWTSubject
         return $this->morphMany(ActivityLog::class, 'subject');
     }
 
+    public function location(): HasOne
+    {
+        return $this->hasOne(UserLocation::class);
+    }
+
     public function messages()
     {
         return $this->hasMany(Message::class);

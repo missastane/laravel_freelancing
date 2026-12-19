@@ -2,6 +2,9 @@
 
 namespace App\Http\Resources\User;
 
+use App\Http\Resources\Locale\CityOptionResource;
+use App\Http\Resources\Locale\CountryOptionResource;
+use App\Http\Resources\Locale\ProvinceOptionResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -28,6 +31,11 @@ class UserResource extends JsonResource
             'activation_date' => $this->activation_date,
             'active_role' => $this->active_role,
             'about_me' => $this->about_me,
+            'location' => [
+                'country' => new CountryOptionResource($this->location?->country),
+                'province' => new ProvinceOptionResource($this->location?->province),
+                'city' => new CityOptionResource($this->location?->city)
+            ],
             'two_factor_enabled' => (bool) $this->twoFactorAuth?->isEnabled(),
             'account_deletion_request' => $this->whenLoaded(
                 'accountDeletionRequests',

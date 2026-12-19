@@ -410,11 +410,13 @@ Route::middleware(['auth:api'])->group(function () {
             });
 
         Route::get('/', [ProfileController::class, 'index']);
-        Route::put('/update', [ProfileController::class, 'updateBasicInfo']);
+        Route::patch('/update', [ProfileController::class, 'updateBasicInfo']);
+        Route::get('/location-options', [ProfileController::class, 'getLocationOptions']);
+        Route::patch('/location', [ProfileController::class, 'changeLocation']);
         Route::patch('/change-locale', [LocaleController::class, 'update'])
             ->name('profile.locale.update');
         Route::post('/change-email', [ProfileController::class, 'requestEmailChange']);
-        Route::put('/about-me', [ProfileController::class, 'addAboutMe']);
+        Route::patch('/about-me', [ProfileController::class, 'addAboutMe']);
         Route::patch('/change-password', [ProfileController::class, 'updatePassword']);
         Route::patch('/change-username', [ProfileController::class, 'changeUsername']);
         Route::patch('/change-mobile', [ProfileController::class, 'updateMobile']);
@@ -626,6 +628,9 @@ Route::
         Route::post('forgot-password', [PasswordResetController::class, 'forgotPassword'])->name('forgot-password');
 
     });
+
+Route::get('/profile/{username}', [ProfileController::class, 'show']);
+
 
 Route::post('/broadcasting/auth', function (Request $request) {
     return Broadcast::auth($request);

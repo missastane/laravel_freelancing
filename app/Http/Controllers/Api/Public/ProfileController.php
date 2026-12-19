@@ -11,21 +11,33 @@ use App\Http\Requests\Profile\ChangeMobileRequest;
 use App\Http\Requests\Profile\ChangePasswordRequest;
 use App\Http\Requests\Profile\ChangerUsernameRequest;
 use App\Http\Requests\Profile\ConfirmMobileRequest;
+use App\Http\Requests\Profile\FilterLocationRequest;
 use App\Http\Requests\Profile\RequestEmailChangeRequest;
+use App\Http\Requests\Profile\StoreUserLocationRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
+use App\Http\Resources\Locale\CityOptionResource;
+use App\Http\Resources\Locale\CountryOptionResource;
+use App\Http\Resources\Locale\ProvinceOptionResource;
+use App\Http\Resources\User\ProfessionalProfileResource;
 use App\Http\Resources\User\UserResource;
+use App\Http\Services\City\CityService;
+use App\Http\Services\Locale\CountryService;
 use App\Http\Services\Profile\ProfileService;
+use App\Http\Services\Province\ProvinceService;
 use App\Http\Services\User\UserService;
-use App\Traits\ApiResponseTrait;
 use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 class ProfileController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected ProfileService $profileService,
-        protected UserService $userService
+        protected UserService $userService,
+        protected CountryService $countryService,
+        protected ProvinceService $provinceService,
+        protected CityService $cityService
     ) {
     }
     #[OA\Get(
@@ -49,7 +61,7 @@ class ProfileController extends Controller
 
                         new OA\Property(
                             property: "data",
-                            ref: "#/components/schemas/User",
+                            ref: "#/components/schemas/ProfessionalProfile",
                             type: "object"
                         )
                     ]
@@ -74,10 +86,94 @@ class ProfileController extends Controller
     public function index()
     {
         $user = $this->profileService->getBasicInfo();
-        return $this->success($user, __('messages.login_success', ['user' => $user->full_name]), resource: UserResource::class);
+        return $this->success($user, resource: ProfessionalProfileResource::class);
     }
 
-    #[OA\Post(
+    #[OA\Get(
+        path: "/api/profile/{username}",
+        summary: "Get Public Professional Profile",
+        description: "Returns the public professional profile of a user identified by username.",
+        tags: ["Customer-Profile"],
+        parameters: [
+            new OA\Parameter(
+                name: "username",
+                description: "Username of the profile owner",
+                in: "path",
+                required: true,
+                schema: new OA\Schema(
+                    type: "string",
+                    example: "john_doe"
+                )
+            ),
+             new OA\Parameter(
+                name: "role",
+                description: "Role of user",
+                in: "query",
+                required: true,
+                schema: new OA\Schema(
+                    type: "string",
+                    example: "freelancer"
+                )
+            ),
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Successfully fetched professional profile",
+                content: new OA\JsonContent(
+                    allOf: [
+                        new OA\Schema(
+                            ref: "#/components/schemas/SuccessResponse"
+                        ),
+                        new OA\Property(
+                            property: "data",
+                            ref: "#/components/schemas/ProfessionalProfile",
+                            type: "object"
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: "Unauthorized. Access is denied when the profile visibility is set to `platform` and the requester is a guest, or when it is set to `private` and the requester is not the profile owner.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: "User not found",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+        ]
+    )]
+    public function show(string $username, Request $request)
+    {
+        $validated = $request->validate([
+            'role' => [
+                'required',
+                'string',
+                'in:freelancer,employer',
+            ],
+        ]);
+
+        $role = $validated['role'];
+        $user = $this->profileService->getByUsername($username);
+
+        if (Gate::denies('showUser', [$user, $role])) {
+            return $this->error(__('errors.unauthorized'), 403);
+        }
+
+        return $this->success(
+            $user,
+            resource: ProfessionalProfileResource::class
+        );
+    }
+
+    #[OA\Patch(
         path: "/api/profile/update",
         summary: "Updates profile information",
         description: "This method updates `Profile Information` and saves it.",
@@ -165,7 +261,7 @@ class ProfileController extends Controller
         }
     }
 
-    #[OA\Put(
+    #[OA\Patch(
         path: "/api/profile/about-me",
         summary: "Store or Update about-me details by customers",
         description: "In this method customers can Store or Update about-me details",
@@ -676,6 +772,208 @@ class ProfileController extends Controller
             return $this->success(
                 null,
                 $result['message']
+            );
+        } catch (Exception $e) {
+            return $this->error($e->getMessage());
+        }
+    }
+
+    #[OA\Get(
+        path: "/api/profile/location-options",
+        summary: "Get location options",
+        description: "Returns available countries, provinces, and cities for the authenticated user's profile location form. Only active countries are returned. Provinces can optionally be filtered by country_id, and cities can optionally be filtered by province_id. Both filters work independently. If both parameters are provided, province_id must belong to the specified country_id.",
+        tags: ["Customer-Profile"],
+        security: [["bearerAuth" => []]],
+        parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
+            new OA\Parameter(
+                name: "country_id",
+                in: "query",
+                required: false,
+                description: "Optional country ID used to filter provinces. If omitted, all provinces are returned. When provided, only provinces belonging to the specified country are returned.",
+                schema: new OA\Schema(type: "integer", example: 1)
+            ),
+            new OA\Parameter(
+                name: "province_id",
+                in: "query",
+                required: false,
+                description: "Optional province ID used to filter cities. If omitted, all cities are returned. When provided, only cities belonging to the specified province are returned. If country_id is also provided, the specified province must belong to that country.",
+                schema: new OA\Schema(type: "integer", example: 5)
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Location options retrieved successfully",
+                content: new OA\JsonContent(
+                    allOf: [
+                        new OA\Schema(
+                            ref: "#/components/schemas/SuccessResponse"
+                        ),
+                        new OA\Schema(
+                            properties: [
+                                new OA\Property(
+                                    property: "data",
+                                    type: "object",
+                                    properties: [
+                                        new OA\Property(
+                                            property: "countries",
+                                            type: "array",
+                                            items: new OA\Items(
+                                                ref: "#/components/schemas/CountryOptionSchema"
+                                            )
+                                        ),
+                                        new OA\Property(
+                                            property: "provinces",
+                                            type: "array",
+                                            items: new OA\Items(
+                                                ref: "#/components/schemas/ProvinceOptionSchema"
+                                            )
+                                        ),
+                                        new OA\Property(
+                                            property: "cities",
+                                            type: "array",
+                                            items: new OA\Items(
+                                                ref: "#/components/schemas/CityOptionSchema"
+                                            )
+                                        ),
+                                    ]
+                                )
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: "Validation error. Returned when country_id or province_id is invalid, or when province_id does not belong to the specified country_id.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ValidationErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 500,
+                description: "Internal server error",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+        ]
+    )]
+    public function getLocationOptions(FilterLocationRequest $request)
+    {
+        $data = $request->validated();
+        $countries = $this->countryService->countryOptions();
+        $provinces = $this->provinceService->provinceOptions($data['country_id'] ?? null);
+        $cities = $this->cityService->cityOptions($data['province_id'] ?? null);
+        return $this->success(
+            [
+                'countries' => CountryOptionResource::collection($countries),
+                'provinces' => ProvinceOptionResource::collection($provinces),
+                'cities' => CityOptionResource::collection($cities)
+            ],
+        );
+    }
+
+    #[OA\Patch(
+        path: "/api/profile/location",
+        summary: "Change authenticated user's location",
+        description: "Creates or updates the authenticated user's profile location. If the user does not have an existing location record, a new record is created; otherwise, the existing record is updated. country_id is required, while province_id and city_id are optional. If province_id is provided, it must belong to the selected country. If city_id is provided, it must belong to the selected province.",
+        tags: ["Customer-Profile"],
+        security: [["bearerAuth" => []]],
+        parameters: [
+            new OA\Parameter(ref: "#/components/parameters/XLocale"),
+        ],
+        requestBody: new OA\RequestBody(
+            required: true,
+            content: new OA\JsonContent(
+                required: ["country_id"],
+                properties: [
+                    new OA\Property(
+                        property: "country_id",
+                        type: "integer",
+                        description: "ID of the selected active country. This field is required.",
+                        example: 1
+                    ),
+                    new OA\Property(
+                        property: "province_id",
+                        type: "integer",
+                        nullable: true,
+                        description: "ID of the selected province. This field is optional. If provided, the province must belong to the selected country.",
+                        example: 5
+                    ),
+                    new OA\Property(
+                        property: "city_id",
+                        type: "integer",
+                        nullable: true,
+                        description: "ID of the selected city. This field is optional. If provided, the city must belong to the selected province. Therefore, province_id must also be provided.",
+                        example: 25
+                    ),
+                ]
+            )
+        ),
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "User location created or updated successfully",
+                content: new OA\JsonContent(
+                    allOf: [
+                        new OA\Schema(
+                            ref: "#/components/schemas/SuccessResponse"
+                        ),
+                        new OA\Schema(
+                            properties: [
+                                new OA\Property(
+                                    property: "data",
+                                    ref: "#/components/schemas/User",
+                                    type: "object"
+                                )
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: "Validation error. Returned when country_id is missing or invalid, the selected country is inactive, province_id does not belong to country_id, or city_id does not belong to province_id.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ValidationErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 500,
+                description: "Internal server error",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+        ]
+    )]
+    public function changeLocation(StoreUserLocationRequest $request)
+    {
+        try {
+            $user = $this->profileService->changeLocation(
+                $request->validated()
+            );
+
+            return $this->success(
+                $user,
+                __('messages.location_updated'),
+                resource: UserResource::class
             );
         } catch (Exception $e) {
             return $this->error($e->getMessage());

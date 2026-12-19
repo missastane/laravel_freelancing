@@ -2,8 +2,6 @@
 
 namespace App\Repositories\Eloquent\User;
 
-use App\Http\Resources\ResourceCollections\BaseCollection;
-use App\Http\Resources\User\UserResource;
 use App\Models\Market\Project;
 use App\Models\User\Role;
 use App\Models\User\User;
@@ -61,8 +59,31 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
   }
   public function showUser(User $user)
   {
-    $user = $this->showWithRelations($user, ['roles', 'permissions', 'departments']);
+    $user = $this->showWithRelations($user, [
+      'roles',
+      'permissions',
+      'departments',
+      'location.country',
+      'location.province',
+      'location.city',
+    ]);
+
     return $user;
+  }
+
+  public function showByUsername(string $username)
+  {
+    return User::query()
+      ->with([
+        'roles',
+        'permissions',
+        'departments',
+        'location.country',
+        'location.province',
+        'location.city',
+      ])
+      ->where('username', $username)
+      ->firstOrFail();
   }
 
   public function findByEmail(string $email): User

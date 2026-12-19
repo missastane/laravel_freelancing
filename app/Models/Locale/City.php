@@ -27,7 +27,13 @@ class City extends Model
         $query->where(function ($q) use ($search) {
             $q->where('name', 'LIKE', "%{$search}%");
         });
+    }
 
+     public function scopeProvince(Builder $query, ?int $provinceId): void
+    {
+        if ($provinceId !== null) {
+            $query->where('province_id', $provinceId);
+        }
     }
 
 }

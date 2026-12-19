@@ -7,6 +7,9 @@ class RegexPatterns
     // فقط حروف، فاصله، نیم‌فاصله، دش و آپاستروف
     public const NAME = '/^[\p{L}\s\x{200c}\-\']+$/u';
 
+    // نام کاربری: حروف، اعداد، دش و آندرلاین
+    public const USERNAME = '/^[\p{L}\p{N}_-]+$/u';
+
     // متن عنوان بدون کاراکترهای شروع و پایان تگ HTML
     public const SAFE_TITLE = '/^[^<>]+$/u';
 
