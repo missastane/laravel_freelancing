@@ -5,30 +5,10 @@ namespace App\Models\Market;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * @OA\Schema(
- *     schema="Proposal",
- *     type="object",
- *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="project_id", type="integer", example=3),
- *     @OA\Property(property="project_title", type="string", example="ترجمه فارسی به انگلیسی"),
- *     @OA\Property(property="project_price", type="string", example="700000.000"),
- *     @OA\Property(property="project_days", type="integer", example=5),
- *     @OA\Property(property="description", type="string", example= "من می توانم پلتفرم درخواستی شما را با فریم ورک لاراول پیاده سازی و اجرا کنم."),
- *     @OA\Property(property="total_amount", type="decimal", example=70000000.000),
- *     @OA\Property(property="due_date", type="string", format="datetime",description="due_date datetime", example="2025-02-22T14:30:00Z"),
- *     @OA\Property(property="status_value", type="string", description="1 => pending, 2 => approved, 3 => rejected", example="پذیرفته شده"),
- *     @OA\Property(property="created_at", type="string", format="date-time", description="creation datetime", example="2025-02-22T10:00:00Z"),
- *     @OA\Property(property="updated_at", type="string", format="date-time", description="update datetime", example="2025-02-22T10:00:00Z"),
- *     @OA\Property(
- *          property="milestones",
- *          type="array",
- *                  @OA\Items(type="object",ref="#/components/schemas/ProposalMilestone")
- *      )
- *     )
- */
+
 class Proposal extends Model
 {
     use HasFactory, SoftDeletes;
@@ -37,7 +17,16 @@ class Proposal extends Model
         return \Database\Factories\ProposalFactory::new();
     }
 
-    protected $fillable = ['project_id', 'freelancer_id', 'description', 'total_amount', 'total_duration_time', 'status', 'due_date'];
+    protected $fillable = [
+        'project_id',
+        'freelancer_id',
+        'description',
+        'total_amount',
+        'total_duration_time',
+        'status',
+        'due_date',
+        'project_revision_id'
+    ];
 
     protected $hidden = ['project_id', 'freelancer_id', 'status'];
     protected function casts()
@@ -49,11 +38,18 @@ class Proposal extends Model
     public const STATUS_APPROVED = 2;
     public const STATUS_REJECTED = 3;
     public const STATUS_WITHDRAWN = 4;
+    public const STATUS_CANCELLED = 5;
 
     public function project()
     {
         return $this->belongsTo(Project::class, 'project_id');
     }
+
+    public function projectRevision(): BelongsTo
+    {
+        return $this->belongsTo(ProjectRevision::class);
+    }
+
     public function freelancer()
     {
         return $this->belongsTo(User::class, 'freelancer_id');
@@ -71,19 +67,37 @@ class Proposal extends Model
     {
         switch ($this->status) {
             case 1:
-                $result = 'در حال بررسی';
+                $result = __('entity.status.pending');
                 break;
             case 2:
-                $result = 'پذیرفته شده';
+                $result = __('entity.status.approved');
                 break;
             case 3:
-                $result = 'رد شده';
+                $result = __('entity.status.rejected');
                 break;
             case 4:
-                $result = 'پس گرفته شده';
+                $result = __('entity.status.withdrawn');
+                break;
+            case 5:
+                $result = __('entity.status.canceled');
+                break;
+            default:
+                $result = __('entity.status.pending');
                 break;
         }
         return $result;
+    }
+
+    public function getStatusKeyAttribute(): string
+    {
+        return match ((int) $this->status) {
+            self::STATUS_PENDING => 'pending',
+            self::STATUS_APPROVED => 'approved',
+            self::STATUS_REJECTED => 'rejected',
+            self::STATUS_WITHDRAWN => 'withdrawn',
+            self::STATUS_CANCELLED => 'cancelled',
+            default => 'pending',
+        };
     }
 
     public function scopeFilterByStatus($query, $status)
@@ -93,7 +107,8 @@ class Proposal extends Model
             'pending' => self::STATUS_PENDING,
             'approved' => self::STATUS_APPROVED,
             'rejected' => self::STATUS_REJECTED,
-            'withdrawn' => self::STATUS_WITHDRAWN
+            'withdrawn' => self::STATUS_WITHDRAWN,
+            'cancelled' => self::STATUS_CANCELLED,
         ];
 
         // if the type is valid filters query

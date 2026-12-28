@@ -8446,6 +8446,1437 @@
                 ]
             }
         },
+        "/api/project": {
+            "get": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Retrieve list of Projects",
+                "description": "Retrieve list of Projects with optional category filtering. Only pending projects are returned.",
+                "operationId": "getProjects",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by project title",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Design"
+                        }
+                    },
+                    {
+                        "name": "sort_by",
+                        "in": "query",
+                        "description": "Sort projects by",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "id",
+                            "enum": [
+                                "id",
+                                "created_at",
+                                "updated_at",
+                                "title"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort_dir",
+                        "in": "query",
+                        "description": "Sort projects direction",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "desc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Filter projects by category ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A paginated list of pending Projects.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProjectSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to do this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The supplied filter parameters are invalid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/user-projects": {
+            "get": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Retrieve list of the authenticated employer Projects",
+                "description": "Retrieve a paginated list of Projects belonging to the authenticated employer with optional filtering, searching, and sorting.",
+                "operationId": "getUserProjects",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of projects per page (maximum: 100).",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search projects by title.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "Laravel"
+                        }
+                    },
+                    {
+                        "name": "sort_by",
+                        "in": "query",
+                        "description": "Column used to sort projects.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "created_at",
+                            "enum": [
+                                "id",
+                                "created_at",
+                                "updated_at",
+                                "title"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort_dir",
+                        "in": "query",
+                        "description": "Sorting direction.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "desc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter projects by status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "processing",
+                            "enum": [
+                                "pending",
+                                "processing",
+                                "completed",
+                                "canceled"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "category_id",
+                        "in": "query",
+                        "description": "Filter projects by category ID.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A paginated list of the authenticated employer Projects.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProjectSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to access this resource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The supplied filter parameters are invalid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/options": {
+            "get": {
+                "tags": [
+                    "Customer-Project",
+                    "Customer-Project/Form"
+                ],
+                "summary": "Retrieve Project Categories and Skills Options",
+                "description": "Retrieve all active Project Categories and available Skills used in Project creation and update forms.",
+                "operationId": "getProjectOptions",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Project Categories and Skills options retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "categories": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/ProjectCategoryOptionSchema"
+                                                            }
+                                                        },
+                                                        "skills": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/SkillOptionSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to access this resource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/store": {
+            "post": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Create a new Project",
+                "description": "Allows an authenticated employer to create a new Project with optional file attachments and associated skills.",
+                "operationId": "storeProject",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Project created successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ProjectSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to create a project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "The supplied project data is invalid.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The maximum allowed number of project creations has been reached.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/show/{project}": {
+            "get": {
+                "tags": [
+                    "Customer-Project",
+                    "Customer-Project/Form"
+                ],
+                "summary": "Get details of a specific Project",
+                "description": "Returns the details of a specific Project.",
+                "operationId": "showProject",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to fetch.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully fetched Project details.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ProjectSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/details/{project}": {
+            "get": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Get detailed information and statistics of a Project",
+                "description": "Returns project information along with duration and budget statistics.",
+                "operationId": "viewProjectDetails",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to fetch.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully fetched Project details and statistics.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "project": {
+                                                            "$ref": "#/components/schemas/ProjectSchema"
+                                                        },
+                                                        "stats": {
+                                                            "$ref": "#/components/schemas/ProjectStatsSchema"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests. Maximum project detail views reached.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/add-to-favorite/{project}": {
+            "post": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Add a Project to Favorites",
+                "description": "Allows an authenticated freelancer to add a Project to their favorites.",
+                "operationId": "addProjectToFavorite",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to add to favorites.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Project successfully added to favorites.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ProjectSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to perform this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/delete-favorite/{project}": {
+            "delete": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Remove a Project from Favorites",
+                "description": "Allows an authenticated freelancer to remove a Project from their favorites.",
+                "operationId": "removeProjectFromFavorites",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to remove from favorites.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Project successfully removed from favorites.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ProjectSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to perform this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project or favorite not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/update/{project}": {
+            "post": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Update a Project",
+                "description": "Allows an authenticated employer to update an existing Project.",
+                "operationId": "updateProject",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to update.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ProjectUpdateRequestSchema"
+                            },
+                            "encoding": {
+                                "skills[]": {
+                                    "style": "form",
+                                    "explode": true
+                                },
+                                "files[]": {
+                                    "style": "form",
+                                    "explode": true
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Project successfully updated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/ProjectSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to update this Project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/{project}/files/{file}": {
+            "delete": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Delete a File of a Project",
+                "description": "Allows an authenticated user to delete an existing file belonging to a specific project.",
+                "operationId": "deleteProjectFile",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "The ID of the Project.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    },
+                    {
+                        "name": "file",
+                        "in": "path",
+                        "description": "The ID of the File to be deleted. The file must belong to the specified Project.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Project file deleted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to delete this file.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project or file not found, or the file does not belong to the specified project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/project/delete/{project}": {
+            "delete": {
+                "tags": [
+                    "Customer-Project"
+                ],
+                "summary": "Delete a Project",
+                "description": "Allows an authenticated employer to delete an existing Project.",
+                "operationId": "deleteProject",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the Project to be deleted.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Project deleted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to delete this project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proposal/{project}": {
+            "get": {
+                "tags": [
+                    "Customer-Proposal"
+                ],
+                "summary": "Retrieve Project Proposals",
+                "description": "Retrieve paginated proposals submitted by freelancers for a specific project. Only the authorized employer can access the proposals.",
+                "operationId": "getProjectProposals",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "project",
+                        "in": "path",
+                        "description": "ID of the project whose proposals should be retrieved.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter proposals by status.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "pending",
+                            "enum": [
+                                "pending",
+                                "approved",
+                                "rejected",
+                                "withdrown"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number for pagination.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of proposals per page. Maximum: 100.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5,
+                            "maximum": 100,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sort_by",
+                        "in": "query",
+                        "description": "Column used to sort proposals.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "created_at",
+                            "enum": [
+                                "created_at",
+                                "id",
+                                "updated_at"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort_dir",
+                        "in": "query",
+                        "description": "Sorting direction.",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "desc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Project proposals retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProposalSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to retrieve proposals for this project.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Project not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Invalid query parameters.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/proposal/show/{proposal}": {
+            "get": {
+                "tags": [
+                    "Customer-Proposal",
+                    "Customer-Proposal/Form"
+                ],
+                "summary": "Get details of a specific Proposal",
+                "description": "Returns the Proposal details, related Project, and Conversation if available.",
+                "operationId": "showProposal",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "proposal",
+                        "in": "path",
+                        "description": "ID of the Proposal to fetch.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successfully fetched Proposal details.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "project": {
+                                                            "$ref": "#/components/schemas/ShortProjectSchema"
+                                                        },
+                                                        "proposal": {
+                                                            "$ref": "#/components/schemas/ProposalSchema"
+                                                        },
+                                                        "conversation": {
+                                                            "oneOf": [
+                                                                {
+                                                                    "$ref": "#/components/schemas/ConversationSchema"
+                                                                },
+                                                                {
+                                                                    "type": "object",
+                                                                    "nullable": true,
+                                                                    "enum": [
+                                                                        null
+                                                                    ]
+                                                                }
+                                                            ]
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to access this resource.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Proposal not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/account-deletion-requests": {
             "post": {
                 "tags": [
@@ -11255,6 +12686,134 @@
                 },
                 "type": "object"
             },
+            "ProjectRequestSchema": {
+                "title": "Project Request Schema",
+                "description": "Data required to create a new Project.",
+                "required": [
+                    "title",
+                    "description",
+                    "project_category_id",
+                    "duration_time",
+                    "amount",
+                    "skills"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "pattern": "^[ا-یa-zA-Z0-9\\-۰-۹ء-ي.,، ]+$",
+                        "example": "طراحی وب سایت",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "description": {
+                        "type": "string",
+                        "pattern": "^[ا-یa-zA-Z0-9\\-۰-۹ء-ي.,،?!؟ ]+$",
+                        "example": "طراحی سایت فروشگاهی با Laravel و React",
+                        "maxLength": 1000,
+                        "minLength": 5
+                    },
+                    "project_category_id": {
+                        "description": "Must reference an existing project category.",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "duration_time": {
+                        "description": "Estimated project duration in days.",
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "amount": {
+                        "description": "Project budget in Tomans.",
+                        "type": "number",
+                        "example": 700000
+                    },
+                    "files[]": {
+                        "description": "Optional project attachments. Maximum file size: 20480 KB per file. Allowed formats: png, jpg, jpeg, gif, pdf, doc, docs and mp4.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "binary"
+                        },
+                        "nullable": true
+                    },
+                    "skills": {
+                        "description": "At least one existing skill ID is required.",
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "example": 2
+                        },
+                        "minItems": 1
+                    }
+                },
+                "type": "object"
+            },
+            "ProjectUpdateRequestSchema": {
+                "title": "Project Update Request Schema",
+                "description": "Data required to update an existing Project.",
+                "required": [
+                    "title",
+                    "description",
+                    "project_category_id",
+                    "duration_time",
+                    "amount",
+                    "skills[]"
+                ],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "pattern": "^[ا-یa-zA-Z0-9\\-۰-۹ء-ي.,، ]+$",
+                        "example": "طراحی وب سایت",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "description": {
+                        "type": "string",
+                        "pattern": "^[ا-یa-zA-Z0-9\\-۰-۹ء-ي.,،?!؟ ]+$",
+                        "example": "طراحی سایت فروشگاهی با Laravel و React",
+                        "maxLength": 1000,
+                        "minLength": 5
+                    },
+                    "project_category_id": {
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "duration_time": {
+                        "description": "Estimated project duration in days.",
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "amount": {
+                        "description": "Project budget in Tomans.",
+                        "type": "number",
+                        "example": 700000
+                    },
+                    "files[]": {
+                        "description": "Optional project attachments. Maximum file size: 20480 KB per file.",
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "format": "binary"
+                        },
+                        "nullable": true
+                    },
+                    "skills[]": {
+                        "description": "Skill IDs to synchronize with the project.",
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "example": 2
+                        },
+                        "minItems": 1
+                    },
+                    "_method": {
+                        "description": "HTTP method override.",
+                        "type": "string",
+                        "example": "PUT"
+                    }
+                },
+                "type": "object"
+            },
             "SkillRequestSchema": {
                 "required": [
                     "persian_title",
@@ -11847,6 +13406,540 @@
                         "type": "string",
                         "format": "date-time",
                         "example": "2025-02-22T10:00:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "ConversationSchema": {
+                "title": "Conversation",
+                "description": "Conversation information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "employer": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 3,
+                                "nullable": true
+                            },
+                            "first_name": {
+                                "type": "string",
+                                "example": "ایمان",
+                                "nullable": true
+                            },
+                            "last_name": {
+                                "type": "string",
+                                "example": "مدائنی",
+                                "nullable": true
+                            },
+                            "username": {
+                                "type": "string",
+                                "example": "iman_m",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "freelancer": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 5,
+                                "nullable": true
+                            },
+                            "first_name": {
+                                "type": "string",
+                                "example": "علی",
+                                "nullable": true
+                            },
+                            "last_name": {
+                                "type": "string",
+                                "example": "محمدی",
+                                "nullable": true
+                            },
+                            "username": {
+                                "type": "string",
+                                "example": "ali_m",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "Active"
+                    },
+                    "messages": {
+                        "description": "Conversation messages. Included only when the messages relationship has been loaded.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MessageSchema"
+                        },
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "MessageFileSchema": {
+                "title": "Message File",
+                "description": "Message attachment information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "document.pdf"
+                    },
+                    "path": {
+                        "type": "string",
+                        "example": "2356489"
+                    },
+                    "size": {
+                        "type": "integer",
+                        "example": 102400
+                    },
+                    "download_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "example": "https://example.com/api/files/5/download"
+                    }
+                },
+                "type": "object"
+            },
+            "MessageParentSchema": {
+                "title": "Message Parent",
+                "description": "Parent message information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 10
+                    },
+                    "sender": {
+                        "type": "string",
+                        "example": "reza_dev"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "لطفاً فایل طراحی رو بررسی کنید."
+                    },
+                    "files": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MessageFileSchema"
+                        }
+                    },
+                    "sent_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-22T09:30:00Z"
+                    }
+                },
+                "type": "object"
+            },
+            "MessageSchema": {
+                "title": "Message",
+                "description": "Conversation message information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "sender": {
+                        "description": "Username of the message sender",
+                        "type": "string",
+                        "example": "ali_m"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "سلام، فایل‌های مورد نیاز پروژه رو ارسال کردم."
+                    },
+                    "files": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MessageFileSchema"
+                        }
+                    },
+                    "sent_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-22T10:30:00Z"
+                    },
+                    "parent": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/MessageParentSchema"
+                            },
+                            {
+                                "type": "object",
+                                "nullable": true,
+                                "enum": [
+                                    null
+                                ]
+                            }
+                        ]
+                    }
+                },
+                "type": "object"
+            },
+            "ProjectCategoryOptionSchema": {
+                "title": "Project Category Option Schema",
+                "description": "Project Category Option information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "برنامه نویسی"
+                    }
+                },
+                "type": "object"
+            },
+            "ProjectSchema": {
+                "title": "Project",
+                "description": "Project information",
+                "allOf": [
+                    {
+                        "$ref": "#/components/schemas/ShortProjectSchema"
+                    },
+                    {
+                        "properties": {
+                            "is_favorite": {
+                                "description": "Indicates whether the project is in the authenticated freelancer's favorites. Null for users who are not freelancers or guests.",
+                                "type": "boolean",
+                                "example": true,
+                                "nullable": true
+                            },
+                            "proposals_count": {
+                                "description": "The total number of proposals submitted for this project. Only visible to authenticated users with the employer role. Returns null for other users.",
+                                "type": "integer",
+                                "example": 7,
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    }
+                ]
+            },
+            "ProjectStatsSchema": {
+                "title": "Project Stats Schema",
+                "description": "Statistics related to project duration and budget.",
+                "properties": {
+                    "min_days": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "max_days": {
+                        "type": "integer",
+                        "example": 30
+                    },
+                    "min_price": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 2000000
+                    },
+                    "max_price": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 12000000
+                    }
+                },
+                "type": "object"
+            },
+            "ProposalMilestoneSchema": {
+                "title": "Proposal Milestone Schema",
+                "description": "A milestone included in a freelancer proposal.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "طراحی رابط کاربری"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "طراحی صفحات اصلی وب‌سایت"
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 2000000
+                    },
+                    "duration_time": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-01-05T12:00:00.000000Z",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ProposalSchema": {
+                "title": "Proposal Schema",
+                "description": "A freelancer proposal submitted for a project.",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "freelancer": {
+                        "description": "Username of the freelancer who submitted the proposal. Can be used to navigate to the freelancer public profile.",
+                        "type": "string",
+                        "example": "missastane",
+                        "nullable": true
+                    },
+                    "project_id": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "project_title": {
+                        "type": "string",
+                        "example": "طراحی وب‌سایت فروشگاهی"
+                    },
+                    "project_price": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 7000000
+                    },
+                    "project_days": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "توضیحات پیشنهاد من برای انجام پروژه"
+                    },
+                    "total_amount": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 6500000,
+                        "nullable": true
+                    },
+                    "due_date": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2027-01-10T12:00:00.000000Z",
+                        "nullable": true
+                    },
+                    "status": {
+                        "description": "Proposal status information.",
+                        "properties": {
+                            "value": {
+                                "description": "Language-independent proposal status key.",
+                                "type": "string",
+                                "example": "pending",
+                                "enum": [
+                                    "pending",
+                                    "approved",
+                                    "rejected",
+                                    "withdrawn"
+                                ]
+                            },
+                            "label": {
+                                "description": "Localized proposal status label.",
+                                "type": "string",
+                                "example": "Pending"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-24T10:00:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-24T10:00:00.000000Z"
+                    },
+                    "milestones": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ProposalMilestoneSchema"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "ShortProjectSchema": {
+                "title": "Short Project",
+                "description": "Basic project information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "برنامه نویسی لاراول"
+                    },
+                    "slug": {
+                        "type": "string",
+                        "example": "برنامه-نویسی-لاراول"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "در این پروژه ما می خواهیم که یک پلتفرم را با فریم ورک لاراول پیاده سازی و اجرا کنیم."
+                    },
+                    "duration_time": {
+                        "type": "integer",
+                        "example": 15
+                    },
+                    "amount": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 7000000
+                    },
+                    "status": {
+                        "properties": {
+                            "value": {
+                                "type": "string",
+                                "example": "pending",
+                                "enum": [
+                                    "pending",
+                                    "in_progress",
+                                    "completed",
+                                    "cancelled"
+                                ]
+                            },
+                            "label": {
+                                "type": "string",
+                                "example": "Pending"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "is_full_time": {
+                        "type": "string",
+                        "example": "Full-time"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-22T10:00:00Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-02-22T10:00:00Z"
+                    },
+                    "employer": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 3,
+                                "nullable": true
+                            },
+                            "first_name": {
+                                "type": "string",
+                                "example": "ایمان",
+                                "nullable": true
+                            },
+                            "last_name": {
+                                "type": "string",
+                                "example": "مدائنی",
+                                "nullable": true
+                            },
+                            "username": {
+                                "type": "string",
+                                "example": "iman_m",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "category": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 3
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "برنامه نویسی"
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "files": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 3
+                                },
+                                "name": {
+                                    "type": "string",
+                                    "example": "project-image.jpg"
+                                },
+                                "path": {
+                                    "type": "string",
+                                    "example": "path://images/.."
+                                },
+                                "size": {
+                                    "type": "integer",
+                                    "example": 2356489
+                                },
+                                "mime_type": {
+                                    "type": "string",
+                                    "example": "image/jpeg"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    },
+                    "skills": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "id": {
+                                    "type": "integer",
+                                    "example": 3
+                                },
+                                "persian_title": {
+                                    "type": "string",
+                                    "example": "ورد"
+                                },
+                                "original_title": {
+                                    "type": "string",
+                                    "example": "word"
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "SkillOptionSchema": {
+                "title": "Skill Option Schema",
+                "description": "Skill Option information",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "original_title": {
+                        "type": "string",
+                        "example": "Programming"
+                    },
+                    "persian_title": {
+                        "type": "string",
+                        "example": "برنامه نویسی"
                     }
                 },
                 "type": "object"
@@ -12953,6 +15046,22 @@
         {
             "name": "Trusted Devices",
             "description": "Trusted Devices"
+        },
+        {
+            "name": "Customer-Project",
+            "description": "Customer-Project"
+        },
+        {
+            "name": "Customer-Project/Form",
+            "description": "Customer-Project/Form"
+        },
+        {
+            "name": "Customer-Proposal",
+            "description": "Customer-Proposal"
+        },
+        {
+            "name": "Customer-Proposal/Form",
+            "description": "Customer-Proposal/Form"
         },
         {
             "name": "Customer-Profile",

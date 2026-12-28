@@ -6,47 +6,41 @@ use App\Models\Market\Project;
 use App\Notifications\Contracts\HasNotificationCategory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class ProjectUpdatedNotification extends Notification implements ShouldQueue,HasNotificationCategory
+class ProjectUpdatedNotification extends Notification implements ShouldQueue, HasNotificationCategory
 {
     use Queueable;
 
-    /**
-     * Create a new notification instance.
-     */
     protected Project $project;
-    public function __construct(Project $project)
+    protected bool $isScopeChanged;
+
+    public function __construct(Project $project, bool $isScopeChanged)
     {
         $this->project = $project;
+        $this->isScopeChanged = $isScopeChanged;
     }
 
-      public function category(): string
+    public function category(): string
     {
         return 'proposal_status';
     }
 
-    /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
-     */
     public function via(object $notifiable): array
     {
         return ['database'];
     }
 
-   
-    /**
-     *
-     * @return array<string, mixed>
-     */
     public function toArray($notifiable): array
     {
-        date_default_timezone_set('Asia/Tehran');
+        $translationKey = $this->isScopeChanged
+            ? 'notifications.project_updated.scope_changed'
+            : 'notifications.project_updated.regular';
+
         return [
-            'message' => "کارفرما پروژه '{$this->project->title}' را بروزرسانی کرده است.",
+            'message' => __($translationKey, [
+                'project' => $this->project->title,
+            ]),
             'created_at' => now(),
         ];
     }

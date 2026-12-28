@@ -9,8 +9,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class RemoveProjectNotification extends Notification 
-implements ShouldQueue, HasNotificationCategory,DigestableNotification
+class RemoveProjectNotification extends Notification implements ShouldQueue, HasNotificationCategory, DigestableNotification
 {
     use Queueable;
 
@@ -27,10 +26,10 @@ implements ShouldQueue, HasNotificationCategory,DigestableNotification
         return 'proposal_status';
     }
 
-     public function toDigest($notifiable): array
+    public function toDigest($notifiable): array
     {
         return [
-            'subject' => 'حذف پروژه توسط ادمین',
+            'subject' => __('notifications.project_removed.subject'),
             'message' => $this->message,
             'action_url' => null,
             'metadata' => [],
@@ -53,9 +52,10 @@ implements ShouldQueue, HasNotificationCategory,DigestableNotification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('حذف پروژه توسط ادمین')
+            ->subject(__('notifications.project_removed.subject'))
             ->line($this->message);
     }
+
 
     /**
      * Get the array representation of the notification.
@@ -64,11 +64,9 @@ implements ShouldQueue, HasNotificationCategory,DigestableNotification
      */
     public function toArray(object $notifiable): array
     {
-        date_default_timezone_set('Asia/Tehran');
-
         return [
             'message' => $this->message,
-            'created_at' => date('Y-m-d H:i:s')
+            'created_at' => now(),
         ];
     }
 }

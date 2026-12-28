@@ -16,6 +16,7 @@ class ProposalResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'freelancer' => $this->freelancer?->username,
             'project_id' => $this->project->id,
             'project_title' => $this->project->title,
             'project_price' => $this->project->amount,
@@ -23,7 +24,10 @@ class ProposalResource extends JsonResource
             'description' => $this->description,
             'total_amount' => $this->total_amount,
             'due_date' => $this->due_date,
-            'status' => $this->status_value,
+            'status' => [
+                'value' => $this->status_key,
+                'label' => $this->status_value,
+            ],
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'milestones' => ProposalMilestoneResource::collection($this->whenLoaded('milestones'))

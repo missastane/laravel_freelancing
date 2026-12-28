@@ -2,21 +2,20 @@
 
 namespace App\Repositories\Eloquent\Market;
 
-use App\Http\Resources\Market\ProjectResource;
-use App\Http\Resources\ResourceCollections\BaseCollection;
 use App\Models\Market\Project;
 use App\Models\User\User;
 use App\Repositories\Contracts\Market\ProjectRepositoryInterface;
 use App\Repositories\Eloquent\BaseRepository;
 use App\Traits\HasCreateTrait;
 use App\Traits\HasDeleteTrait;
+use App\Traits\HasListTrait;
 use App\Traits\HasShowTrait;
 use App\Traits\HasUpdateTrait;
-use Illuminate\Contracts\Pagination\Paginator;
 
 class ProjectRepository extends BaseRepository implements ProjectRepositoryInterface
 {
     use HasShowTrait;
+    use HasListTrait;
     use HasCreateTrait;
     use HasUpdateTrait;
     use HasDeleteTrait;
@@ -25,37 +24,48 @@ class ProjectRepository extends BaseRepository implements ProjectRepositoryInter
         parent::__construct($model);
     }
 
-    protected function formatProjects($projects)
+    public function getProjectsQuery(array $data, ?User $user = null)
     {
-        /** @var \Illuminate\Pagination\AbstractPaginator $projects */
-        $projects->getCollection()->each(function ($project) {
-            $project->makeHidden('status')->append('status_value');
-        });
+        $query = $this->model
+            ->where('status', "!=", Project::STATUS_CANCELLED)
+            ->filter($data)
+            ->with('employer', 'category', 'files', 'skills')
+            ->withCount('proposals');
+
+        if (auth()->check() && auth()->user()->active_role === 'freelancer') {
+            $query->withExists([
+                'favorites as is_favorite' => fn($query) =>
+                    $query->where('user_id', auth()->id()),
+            ]);
+        }
+
+
+        if ($user) {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query
+            ->orderBy(
+                $data['sort_by'] ?? 'created_at',
+                $data['sort_dir'] ?? 'desc'
+            )
+            ->paginate($data['per_page'] ?? 15);
     }
-    public function getProjects(array $data)
-    {
-        $projects = $this->model->filter($data)->with('employer','category','files','skills')->orderBy('title')->paginate(15);
-        return new BaseCollection($projects, ProjectResource::class, null);
-    }
-    public function searchProject(string $search)
-    {
-        $projects = $this->model->where('title', 'LIKE', "%$search%")->orderBy('title')->paginate(15);
-        return new BaseCollection($projects, ProjectResource::class, null);
-    }
-    public function getUserProjects(?User $user, array $data)
-    {
-        $user = $user ?? auth()->user();
-        $projects = $this->model->filter($data)->where('user_id',$user->id)->with('proposals')
-            ->orderBy('created_at', 'desc')->paginate(15);
-        return new BaseCollection($projects, ProjectResource::class, null);
-    }
+
     public function showProject(Project $project)
     {
-        if (auth()->user()->active_role !== 'employer') {
-            $project = $this->showWithRelations($project, ['files','skills']);
+        $project->loadCount('proposals');
+
+        if (auth()->check() && auth()->user()->active_role === 'freelancer') {
+            $project->loadExists([
+                'favorites as is_favorite' => fn($query) =>
+                    $query->where('user_id', auth()->id()),
+            ]);
         }
-        $project = $this->showWithRelations($project, ['proposals', 'files']);
-        return new ProjectResource($project);
+
+        $project = $this->showWithRelations($project, ['files', 'skills']);
+
+        return $project;
     }
 
     public function syncSkills(Project $project, array $skills)

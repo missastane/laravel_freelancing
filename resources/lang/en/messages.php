@@ -87,7 +87,14 @@ return [
    'country_activated' => 'Country has been activated successfully.',
    'country_deactivated' => 'Country has been deactivated successfully.',
    'location_updated' => 'Location updated successfully.',
+   'project_created' => 'Project created successfully',
+   'project_added_to_favorite' => 'Project added to favorite successfully',
+   'project_removed_from_favorites' => 'Project removed from favorites successfully',
+   'project_updated' => 'Project Updated successfully',
+   'file_deleted' => 'File deleted successfully',
+   'project_deleted'=> 'Project deleted successfully',
    
+
 
 
 

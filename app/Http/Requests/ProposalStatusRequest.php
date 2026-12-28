@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class ProposalStatusRequest extends FormRequest
+class ProposalStatusRequest extends SearchRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -21,8 +21,8 @@ class ProposalStatusRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'status' => 'nullable|in:pending,approved,rejected,withdrown'
-        ];
+        return array_merge(parent::rules(), [
+            'status' => 'nullable|in:pending,approved,rejected,withdrawn,canceled'
+        ]);
     }
 }

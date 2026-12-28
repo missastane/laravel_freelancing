@@ -133,11 +133,19 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
       ->get();
     return $freelancers;
   }
-  public function getproposedFreelancers(Project $project): Collection|null
-  {
-    return $this->model->where('active_role', 'freelancer')->with('proposals')
-      ->whereHas('proposals', function ($query) use ($project) {
+
+  public function getproposedFreelancers(
+    Project $project,
+    ?array $statuses = null
+  ): Collection {
+    return $this->model
+      ->where('active_role', 'freelancer')
+      ->whereHas('proposals', function ($query) use ($project, $statuses) {
         $query->where('project_id', $project->id);
+
+        if ($statuses !== null) {
+          $query->whereIn('status', $statuses);
+        }
       })
       ->get();
   }

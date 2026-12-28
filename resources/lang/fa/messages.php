@@ -87,7 +87,16 @@ return [
   'country_activated' => 'کشور با موفقیت فعال شد.',
   'country_deactivated' => 'کشور با موفقیت غیرفعال شد.',
   'location_updated' => 'موقعیت مکانی با موفقیت به‌روزرسانی شد.',
+  'project_created' => 'پروژه با موفقیت ثبت شد',
+  'project_added_to_favorite' => 'پروژه با موفقیت به لیست علاقمندی ها اضافه شد',
+  'project_removed_from_favorites' => 'پروژه با موفقیت از لیست علاقمندی ها حذف شد',
+  'project_updated' => 'پروژه با موفقیت بروزرسانی شد',
+  'file_deleted' => 'فایل با موفقیت حذف شد',
+  'project_deleted'=> 'پروژه با موفقیت حذف شد',
   
+
+
+
 
 
 ];

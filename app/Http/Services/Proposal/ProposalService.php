@@ -36,9 +36,9 @@ class ProposalService
         return $this->proposalRepository->getProposals($status);
     }
 
-    public function getProjectProposals(Project $project, ?string $status)
+    public function getProjectProposals(Project $project, array $data)
     {
-        return $this->proposalRepository->getProjectProposals($project, $status);
+        return $this->proposalRepository->getProjectProposals($project, $data);
     }
 
 
@@ -134,7 +134,7 @@ class ProposalService
             'proposal' => $this->proposalRepository->showProposal($proposal),
             'conversation' => $conversation ? $conversation : null
         ];
-        return new ShowProposalResource($result);
+        return $result;
     }
 
     public function updateProposal(Proposal $proposal, array $data): Proposal

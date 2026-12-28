@@ -30,7 +30,7 @@ class MessageResource extends JsonResource
                 'id' => $this->parent_id,
                 'sender' => $this->parent->sender->username,
                 'message' => $this->parent->message,
-                'files' => $this->files?->map(fn($file) => [
+                'files' => $this->parent->files?->map(fn($file) => [
                     'id' => $file->id,
                     'name' => $file->file_name,
                     'path' => $file->file_path,

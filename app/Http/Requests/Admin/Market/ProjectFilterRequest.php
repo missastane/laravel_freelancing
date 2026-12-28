@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests\Admin\Market;
 
+use App\Http\Requests\SearchRequest;
 use Illuminate\Foundation\Http\FormRequest;
 
-class ProjectFilterRequest extends FormRequest
+class ProjectFilterRequest extends SearchRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -14,6 +15,13 @@ class ProjectFilterRequest extends FormRequest
         return true;
     }
 
+    protected function sortableColumns(): array
+    {
+        return array_merge(parent::sortableColumns(), [
+            'title',
+        ]);
+    }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -21,16 +29,17 @@ class ProjectFilterRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'status' => 'nullable|string|in:pending,processing,completed,canceled',
-            'category_id' => 'nullable|exists:project_categories,id'
-        ];
+        return array_merge(parent::rules(), [
+            'status' => ['nullable', 'string', 'in:pending,processing,completed'],
+            'category_id' => ['nullable', 'exists:project_categories,id'],
+        ]);
     }
-    public function attributes()
+
+    public function attributes(): array
     {
-        return [
+        return array_merge(parent::attributes(), [
             'status' => 'وضعیت',
-            'category_id' => 'دسته بندی'
-        ];
+            'category_id' => 'دسته بندی',
+        ]);
     }
 }

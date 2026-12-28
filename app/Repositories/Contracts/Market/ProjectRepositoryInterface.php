@@ -16,9 +16,7 @@ interface ProjectRepositoryInterface extends
     UpdatableRepositoryInterface,
     DeletableRepositoryInterface
 {
-    public function getProjects(array $data);
-    public function searchProject(string $search);
-    public function getUserProjects(?User $user, array $data);
+    public function getProjectsQuery(array $data, ?User $user = null);
     public function showProject(Project $project);
     public function syncSkills(Project $project, array $skills);
 }

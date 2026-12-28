@@ -15,21 +15,26 @@ class SendNotificationForUpdatingProject implements ShouldQueue
 
     protected Collection $users;
     protected Project $project;
-    /**
-     * Create a new job instance.
-     */
+    protected bool $isScopeChanged;
 
-    public function __construct(Collection $users, Project $project)
-    {
+    public function __construct(
+        Collection $users,
+        Project $project,
+        bool $isScopeChanged
+    ) {
         $this->users = $users;
         $this->project = $project;
+        $this->isScopeChanged = $isScopeChanged;
     }
 
-    /**
-     * Execute the job.
-     */
     public function handle(): void
     {
-        Notification::send($this->users,new ProjectUpdatedNotification($this->project));
+        Notification::send(
+            $this->users,
+            new ProjectUpdatedNotification(
+                $this->project,
+                $this->isScopeChanged
+            )
+        );
     }
 }

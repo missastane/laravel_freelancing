@@ -6,57 +6,10 @@ use App\Models\Content\Tag;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Cviebrock\EloquentSluggable\Sluggable;
-/**
- * @OA\Schema(
- *     schema="Project",
- *     type="object",
- *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="title", type="string", example="برنامه نویسی لاراول"),
- *     @OA\Property(property="slug", type="string", example="برنامه-نویسی-لاراول"),
- *     @OA\Property(property="description", type="string", example= "در این پروژه ما می خواهیم که یک پلتفرم را با فریم ورک لاراول پیاده سازی و اجرا کنیم."),
- *     @OA\Property(property="duration_time", type="integer", example=15),
- *     @OA\Property(property="amount", type="decimal", example=7000000.000),
- *     @OA\Property(property="status", type="string", description="1 => pending, 2 => in progress , 3 => completed, 4 => canceled", example="تکمیل شده"),
- *     @OA\Property(property="created_at", type="string", format="date-time", description="creation datetime", example="2025-02-22T10:00:00Z"),
- *     @OA\Property(property="updated_at", type="string", format="date-time", description="update datetime", example="2025-02-22T10:00:00Z"),
- *     @OA\Property(
- *          property="employer",
- *          type="object",
- *                  @OA\Property(property="id", type="integer", example=3),
- *                  @OA\Property(property="first_name", type="string", example="ایمان"),
- *                  @OA\Property(property="last_name", type="string", example="مدائنی"),
- *               )
- *            ),
- *    @OA\Property(
- *          property="category",
- *          type="object",
- *                  @OA\Property(property="id", type="integer", example=3),
- *                  @OA\Property(property="name", type="string", example="برنامه نویسی")
- *               )
- *            ),
- *    @OA\Property(
- *          property="files",
- *          type="array",
- *                @OA\Items(  
- *                   @OA\Property(property="id", type="integer", example=3),
- *                   @OA\Property(property="file_name", type="string", example="fileName"),
- *                   @OA\Property(property="file_path", type="string", example="2356489"),
- *                   @OA\Property(property="mime_type", type="string", example="image/jpg"),
- *                )
- *     ),
- *    @OA\Property(
- *          property="skills",
- *          type="array",
- *                @OA\Items(  
- *                   @OA\Property(property="id", type="integer", example=3),
- *                   @OA\Property(property="persian_title", type="string", example="ورد"),
- *                   @OA\Property(property="original_title", type="string", example="word"),
- *                )
- *     )
- *     )
- */
+
 class Project extends Model
 {
     use HasFactory, SoftDeletes;
@@ -79,7 +32,7 @@ class Project extends Model
             ]
         ];
     }
-    protected $fillable = ['user_id', 'project_category_id', 'title', 'slug', 'description', 'duration_time', 'amount', 'status'];
+    protected $fillable = ['user_id', 'project_category_id', 'title', 'slug', 'description', 'duration_time', 'amount', 'status', 'current_revision_id'];
     protected $hidden = ['project_category_id', 'status', 'user_id', 'is_full_time'];
 
     public const STATUS_PENDING = 1;
@@ -95,6 +48,16 @@ class Project extends Model
     public function category()
     {
         return $this->belongsTo(ProjectCategory::class, 'project_category_id');
+    }
+
+    public function currentProjectRevision(): BelongsTo
+    {
+        return $this->belongsTo(ProjectRevision::class, 'current_revision_id');
+    }
+
+    public function revisions()
+    {
+        return $this->hasMany(ProjectRevision::class, 'project_id');
     }
 
     public function proposals()
@@ -123,23 +86,37 @@ class Project extends Model
     {
         return $this->morphMany('App\Models\User\Favorite', 'favoritable');
     }
+
     public function getStatusValueAttribute()
     {
         switch ($this->status) {
             case 1:
-                $result = 'در حال بررسی توسط فریلنسرها';
+                $result = __('entity.status.pending');
                 break;
             case 2:
-                $result = 'در جریان اجرا توسط یک فریلنسر';
+                $result = __('entity.status.in_progress');
                 break;
             case 3:
-                $result = 'تکمیل شده';
+                $result = __('entity.status.completed');
                 break;
             case 4:
-                $result = 'لغو شده';
+                $result = __('entity.status.canceled');
                 break;
+            default:
+                $result = __('entity.status.pending');
         }
         return $result;
+    }
+
+    public function getStatusKeyAttribute(): string
+    {
+        return match ((int) $this->status) {
+            self::STATUS_PENDING => 'pending',
+            self::STATUS_IN_PROGRESS => 'in_progress',
+            self::STATUS_COMPLETED => 'completed',
+            self::STATUS_CANCELLED => 'cancelled',
+            default => 'pending',
+        };
     }
     private function convertToCodes($statuses, $mapping)
     {
@@ -163,12 +140,36 @@ class Project extends Model
             ]
         );
     }
-    public function scopeFilter($query, $filters)
+
+    public function scopeStatus($query, $status)
     {
-        return $query->when(isset($filters['status']), function ($q) use ($filters) {
-            $q->whereIn('status', $this->getStatusCodes($filters['status']));
-        })->when(isset($filters['category_id']), function ($q) use ($filters) {
-            $q->where('project_category_id', $filters['category_id']);
-        });
+        return $query->whereIn('status', $this->getStatusCodes($status));
+    }
+
+    public function scopeCategory($query, $categoryId)
+    {
+        return $query->where('project_category_id', $categoryId);
+    }
+
+    public function scopeSearch($query, $search)
+    {
+        return $query->where('title', 'LIKE', "%{$search}%");
+    }
+
+    public function scopeFilter($query, array $filters)
+    {
+        return $query
+            ->when(
+                !empty($filters['status']),
+                fn($q) => $q->status($filters['status'])
+            )
+            ->when(
+                !empty($filters['category_id']),
+                fn($q) => $q->category($filters['category_id'])
+            )
+            ->when(
+                !empty($filters['search']),
+                fn($q) => $q->search($filters['search'])
+            );
     }
 }

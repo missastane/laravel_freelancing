@@ -441,10 +441,11 @@ Route::middleware(['auth:api'])->group(function () {
             Route::get('/user-projects', [CustomerProjectController::class, 'userProjects']);
             Route::post('/store', [CustomerProjectController::class, 'store'])->middleware('account.deletion');
             Route::patch('/toggle-full-time/{project}', [CustomerProjectController::class, 'toggleFulltime']);
-            Route::put('/update/{project}', [CustomerProjectController::class, 'update']);
+            Route::patch('/update/{project}', [CustomerProjectController::class, 'update']);
             Route::delete('/delete/{project}', [CustomerProjectController::class, 'delete']);
-            Route::delete('/delete-file/{file}', [CustomerProjectController::class, 'deleteFile']);
-
+            Route::delete('/{project}/files/{file}',
+                [CustomerProjectController::class, 'deleteFile']
+            )->scopeBindings();
         });
         Route::middleware('freelancer')->group(function () {
             Route::post('/add-to-favorite/{project}', [CustomerProjectController::class, 'addToFavorite']);

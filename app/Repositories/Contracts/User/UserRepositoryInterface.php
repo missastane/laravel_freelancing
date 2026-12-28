@@ -27,7 +27,10 @@ interface UserRepositoryInterface extends
   public function showByUsername(string $username);
   public function toggleActivation(User $user): string|null;
   public function getFreelancerWithSkills(array $skills): Collection|null;
-  public function getproposedFreelancers(Project $project): Collection|null;
+  public function getproposedFreelancers(
+    Project $project,
+    ?array $statuses = null
+  ): Collection;
   public function updatePassword(User $user, string $password): User;
   public function updateLocale(User $user, string $locale): User;
   public function verifyUser(User $user): User;

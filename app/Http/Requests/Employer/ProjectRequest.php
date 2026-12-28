@@ -3,39 +3,65 @@
 namespace App\Http\Requests\Employer;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Support\Facades\Route;
 
 class ProjectRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('skills'))) {
+            $this->merge([
+                'skills' => explode(',', $this->input('skills')),
+            ]);
+        }
+
+        $files = $this->file('files');
+
+        if ($files && !is_array($files)) {
+            $this->files->set('files', [$files]);
+        }
+    }
+
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-            return [
-                'title' => 'required|string|min:2|max:255|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي.,، ]+$/u',
-                'description' => 'required|max:1000|min:5|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي.,،?!؟ ]+$/u',
-                'project_category_id' => 'required|exists:project_categories,id',
-                'duration_time' => 'required|integer',
-                'amount' => 'required|numeric',
-                'files.*' => 'nullable|file|mimes:png,jpg,jpeg,gif,pdf,doc,docs,mp4,mkv.avi|max:20480',
-                'files' => 'nullable|array',
-                'skills' => 'required|array|min:1',
-                'skills.*' => 'required|integer|exists:skills,id'
-            ];
-        
+        $isUpdate = $this->isMethod('PATCH');
+
+        $required = $isUpdate
+            ? 'sometimes|required|'
+            : 'required|';
+
+        return [
+            'title' => $required . 'string|min:2|max:255|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي.,، ]+$/u',
+
+            'description' => $required . 'string|min:5|max:1000|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي.,،?!؟ ]+$/u',
+
+            'project_category_id' => $required . 'exists:project_categories,id',
+
+            'duration_time' => $required . 'integer',
+
+            'amount' => $required . 'numeric',
+
+            'files' => $isUpdate
+                ? 'sometimes|nullable|array'
+                : 'nullable|array',
+
+            'files.*' => 'nullable|file|mimes:png,jpg,jpeg,gif,pdf,doc,docsx,mp4,mkv,avi|max:20480',
+
+            'skills' => $required . 'array|min:1',
+
+            'skills.*' => 'required|integer|exists:skills,id',
+
+            'is_scope_changed' => $isUpdate
+                ? 'sometimes|boolean'
+                : 'prohibited',
+        ];
     }
-    public function attributes()
+
+    public function attributes(): array
     {
         return [
             'title' => 'عنوان',
@@ -46,7 +72,8 @@ class ProjectRequest extends FormRequest
             'files.*' => 'فایل',
             'files' => 'فایل ها',
             'skills' => 'مهارت ها',
-            'skill.*' => 'مهارت',
+            'skills.*' => 'مهارت',
+            'is_scope_changed' => 'تغییر اساسی پروژه',
         ];
     }
 }

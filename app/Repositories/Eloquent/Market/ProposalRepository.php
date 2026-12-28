@@ -36,28 +36,83 @@ class ProposalRepository extends BaseRepository implements ProposalRepositoryInt
             ->where('freelancer_id', $freelancerId)
             ->exists();
     }
+
     public function showProposal(Proposal $proposal): Proposal
     {
-        return $this->showWithRelations($proposal, ['project', 'milestones']);
+        return $this->showWithRelations($proposal, [
+            'project.employer',
+            'project.category',
+            'project.skills',
+            'project.files',
+            'milestones',
+        ]);
     }
 
-    public function getProposals(?string $status)
+    private function getProposalStatusCounts($query): array
     {
-        $user = $user ?? auth()->user();
-        $freelancerProposals = $this->model->where('freelancer_id', $user->id)->filterByStatus($status)->with('project', 'milestones')
-            ->orderBy('created_at', 'desc')->paginate(15);
-        return new BaseCollection($freelancerProposals, ProposalResource::class, null);
-    }
-    public function getProjectProposals(Project $project, ?string $status)
-    {
-        $employerProposal = $project->proposals()
-            ->filterByStatus($status)->with('milestones')
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-        // return $employerProposal;
-        return new BaseCollection($employerProposal, EmployerProposalsResource::class, null);
+        $counts = (clone $query)
+            ->selectRaw('status, COUNT(*) as aggregate')
+            ->groupBy('status')
+            ->pluck('aggregate', 'status');
+
+        $pending = (int) ($counts[Proposal::STATUS_PENDING] ?? 0);
+        $approved = (int) ($counts[Proposal::STATUS_APPROVED] ?? 0);
+        $rejected = (int) ($counts[Proposal::STATUS_REJECTED] ?? 0);
+        $withdrawn = (int) ($counts[Proposal::STATUS_WITHDRAWN] ?? 0);
+
+        return [
+            'all' => $pending + $approved + $rejected + $withdrawn,
+            'pending' => $pending,
+            'approved' => $approved,
+            'rejected' => $rejected,
+            'withdrawn' => $withdrawn,
+        ];
     }
 
+    public function getProposals(array $data)
+    {
+        $user = auth()->user();
+
+        $query = $this->model
+            ->where('freelancer_id', $user->id);
+
+        $statusCounts = $this->getProposalStatusCounts($query);
+
+        $proposals = (clone $query)
+            ->filterByStatus($data['status'] ?? null)
+            ->with('project', 'milestones')
+            ->orderBy(
+                $data['sort_by'] ?? 'created_at',
+                $data['sort_dir'] ?? 'desc'
+            )
+            ->paginate($data['per_page'] ?? 15);
+
+        return [
+            'proposals' => $proposals,
+            'status_counts' => $statusCounts,
+        ];
+    }
+
+    public function getProjectProposals(Project $project, array $data)
+    {
+        $query = $project->proposals();
+
+        $statusCounts = $this->getProposalStatusCounts($query);
+
+        $proposals = (clone $query)
+            ->filterByStatus($data['status'] ?? null)
+            ->with('milestones', 'project')
+            ->orderBy(
+                $data['sort_by'] ?? 'created_at',
+                $data['sort_dir'] ?? 'desc'
+            )
+            ->paginate($data['per_page'] ?? 15);
+
+        return [
+            'proposals' => $proposals,
+            'status_counts' => $statusCounts,
+        ];
+    }
     public function updateWhere(array $conditions, array $data): int
     {
         return $this->model->where($conditions)->update($data);

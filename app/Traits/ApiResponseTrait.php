@@ -29,11 +29,11 @@ trait ApiResponseTrait
             // Apply Resource to paginated items.
             if ($resource) {
                 $items = $items->map(
-                    fn ($item) => (new $resource($item))->resolve(request())
+                    fn($item) => (new $resource($item))->resolve(request())
                 );
             } else {
                 $items = $items->map(
-                    fn ($item) => $item instanceof JsonResource
+                    fn($item) => $item instanceof JsonResource
                         ? $item->resolve(request())
                         : $item
                 );
@@ -88,7 +88,7 @@ trait ApiResponseTrait
         elseif ($data instanceof Collection) {
             if ($resource) {
                 $data = $data->map(
-                    fn ($item) => (new $resource($item))->resolve(request())
+                    fn($item) => (new $resource($item))->resolve(request())
                 );
             }
 
@@ -97,10 +97,7 @@ trait ApiResponseTrait
 
         // 5. Handle array.
         elseif (is_array($data) && $resource) {
-            $data = array_map(
-                fn ($item) => (new $resource($item))->resolve(request()),
-                $data
-            );
+            $data = (new $resource($data))->resolve(request());
         }
 
         return response()->json([

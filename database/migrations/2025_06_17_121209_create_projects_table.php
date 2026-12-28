@@ -4,8 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
@@ -19,8 +18,12 @@ return new class extends Migration
             $table->string('slug');
             $table->text('description');
             $table->integer('duration_time')->comment('per day');
-            $table->decimal('amount',20,3);
+            $table->decimal('amount', 20, 3);
             $table->tinyInteger('status')->default(1)->comment('1 => pending, 2 => in progress , 3 => completed, 4 => canceled');
+            $table->foreignId('current_revision_id')
+                ->nullable()
+                ->constrained('project_revisions')
+                ->nullOnDelete();
             $table->softDeletes();
             $table->timestamps();
         });

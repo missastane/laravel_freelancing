@@ -2,28 +2,30 @@
 
 namespace App\Http\Services\Project;
 
-use App\Exceptions\ProjectAddLimitException;
 use App\Exceptions\ProjectViewLimitException;
 use App\Http\Services\Favorite\FavoriteService;
 use App\Http\Services\FileManagemant\FileManagementService;
+use App\Http\Services\Market\ProjectRevisionService;
 use App\Http\Services\Public\MediaStorageService;
 use App\Http\Services\User\AccountDeletionGuardService;
 use App\Jobs\SendNotificationForNewProject;
 use App\Jobs\SendNotificationForUpdatingProject;
 use App\Models\Market\File;
 use App\Models\Market\Project;
+use App\Models\Market\Proposal;
 use App\Models\User\User;
+use App\Notifications\ProjectRemovedNotification;
 use App\Notifications\RemoveProjectNotification;
 use App\Repositories\Contracts\Market\ProjectCategoryRepositoryInterface;
 use App\Repositories\Contracts\Market\ProjectRepositoryInterface;
 use App\Repositories\Contracts\Market\ProposalRepositoryInterface;
 use App\Repositories\Contracts\Market\SkillRepositoryInterface;
 use App\Repositories\Contracts\User\UserRepositoryInterface;
-use Exception;
-use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use App\Http\Services\Notification\SubscriptionUsageManagerService;
+use Illuminate\Support\Facades\Notification;
 class ProjectService
 {
     public function __construct(
@@ -36,18 +38,38 @@ class ProjectService
         protected FavoriteService $favoriteService,
         protected FileManagementService $fileManagementService,
         protected AccountDeletionGuardService $accountDeletionGuardService,
+        protected ProjectRevisionService $projectRevisionService
     ) {
     }
 
     public function getProjects(array $data)
     {
-        return $this->projectRepository->getProjects($data);
+        return $this->projectRepository->getProjectsQuery($data);
     }
+
+    private function userProjectsCacheTag(int $userId): string
+    {
+        return "user:{$userId}:projects";
+    }
+
+    public function clearUserProjectsCache(User $user): void
+    {
+        Cache::tags([
+            $this->userProjectsCacheTag($user->id),
+        ])->flush();
+    }
+
     public function getUserPrjects(?User $user = null, array $data)
     {
-        $userId = $user ? $user->id : auth()->id();
-        $cacheKey = "user{$userId}_projects";
-        return Cache::rememberForever($cacheKey, fn() => $this->projectRepository->getUserProjects($user, $data));
+        $userId = $user?->id ?? auth()->id();
+
+        $cacheKey = md5(json_encode($data));
+        return Cache::tags([
+            $this->userProjectsCacheTag($userId),
+        ])->rememberForever(
+                $cacheKey,
+                fn() => $this->projectRepository->getProjectsQuery($data, $user)
+            );
     }
 
     public function options(): array
@@ -64,7 +86,6 @@ class ProjectService
 
         $project = DB::transaction(function () use ($data, $user) {
 
-            // Lock the user and check for a pending deletion request.
             $lockedUser = $this->accountDeletionGuardService
                 ->lockUserForCommercialAction($user->id);
 
@@ -72,21 +93,25 @@ class ProjectService
 
             $project = $this->projectRepository->create($data);
 
-            $this->mediaStorageService->storeMultipleFiles(
-                $data['files'],
-                Project::class,
-                $project->id,
-                "files/projects/{$project->id}",
-                'public'
-            );
+            if (!empty($data['files'])) {
+                $this->mediaStorageService->storeMultipleFiles(
+                    $data['files'],
+                    Project::class,
+                    $project->id,
+                    "files/projects/{$project->id}",
+                    'public'
+                );
+            }
 
             $this->projectRepository->syncSkills($project, $data['skills']);
+
+            $this->projectRevisionService->createInitialRevision($project);
 
             return $project;
         });
 
         if ($project) {
-            Cache::forget("user{$user->id}_projects");
+            $this->clearUserProjectsCache($user);
         }
 
         $freelancers = $this->userRepository->getFreelancerWithSkills($data['skills']);
@@ -108,7 +133,7 @@ class ProjectService
         // مصرف کاربر یکی اضافه میشه
         $usageService->increamentUsage('view_details');
         return [
-            'project' => $project,
+            'project' => $this->projectRepository->showProject($project),
             'stats' => $stats
         ];
     }
@@ -120,24 +145,77 @@ class ProjectService
 
     public function updateProject(Project $project, array $data)
     {
-        $updatedProject = DB::transaction(function () use ($data, $project) {
-            $this->projectRepository->update($project, $data);
-            $this->mediaStorageService->storeMultipleFiles(
-                $data['files'],
-                Project::class,
-                $project->id,
-                "files/projects/{$project->id}",
-                'public'
-            );
-            $this->projectRepository->syncSkills($project, $data['skills']);
-            return $project;
-        });
-        $user = auth()->user();
-        if ($updatedProject) {
-            Cache::forget("user{$user->id}_projects");
-        }
-        $proposedFreelancers = $this->userRepository->getproposedFreelancers($updatedProject);
-        SendNotificationForUpdatingProject::dispatch($proposedFreelancers, $updatedProject);
+        $isScopeChanged = $data['is_scope_changed'] ?? false;
+
+        [$updatedProject, $proposedFreelancers] = DB::transaction(
+            function () use ($data, $project, $isScopeChanged) {
+
+                // دریافت فریلنسرها قبل از تغییر وضعیت پیشنهادها
+                $proposedFreelancers = $this->userRepository->getproposedFreelancers(
+                    $project,
+                    [Proposal::STATUS_PENDING]
+                );
+
+                // فیلدهای مربوط به Revision نباید وارد جدول projects شوند
+                $projectData = Arr::except($data, [
+                    'files',
+                    'skills',
+                    'is_scope_changed',
+                ]);
+
+                if (!empty($projectData)) {
+                    $this->projectRepository->update($project, $projectData);
+                }
+
+                if (array_key_exists('skills', $data)) {
+                    $this->projectRepository->syncSkills(
+                        $project,
+                        $data['skills']
+                    );
+                }
+
+                if (!empty($data['files'])) {
+                    $this->mediaStorageService->storeMultipleFiles(
+                        $data['files'],
+                        Project::class,
+                        $project->id,
+                        "files/projects/{$project->id}",
+                        'public'
+                    );
+                }
+
+                $updatedProject = $project->refresh();
+
+                // ایجاد Revision جدید و تغییر current_revision_id
+                $this->projectRevisionService->createRevision(
+                    $updatedProject,
+                    $isScopeChanged
+                );
+
+                // فقط پیشنهادهای در انتظار بررسی لغو می‌شوند
+                if ($isScopeChanged) {
+                    $updatedProject->proposals()
+                        ->where('status', Proposal::STATUS_PENDING)
+                        ->update([
+                            'status' => Proposal::STATUS_CANCELLED,
+                        ]);
+                }
+
+                return [
+                    $updatedProject->refresh(),
+                    $proposedFreelancers,
+                ];
+            }
+        );
+
+        $this->clearUserProjectsCache(auth()->user());
+
+        SendNotificationForUpdatingProject::dispatch(
+            $proposedFreelancers,
+            $updatedProject,
+            $isScopeChanged
+        );
+
         return $updatedProject;
     }
 
@@ -158,32 +236,76 @@ class ProjectService
         $inputs = [];
         $inputs['favoritable_type'] = Project::class;
         $inputs['favoritable_id'] = $project->id;
-        return $this->favoriteService->addToFavorite($inputs);
+        $this->favoriteService->addToFavorite($inputs);
+        return $this->projectRepository->showProject($project);
     }
 
     public function removeFavorite(Project $project)
     {
-        return $this->favoriteService->removeFavorite($project);
+        $this->favoriteService->removeFavorite($project);
+        return $this->projectRepository->showProject($project);
     }
     public function deleteProjectFile(File $file)
     {
         $user = auth()->user();
+
         $result = $this->fileManagementService->deleteFile($file);
+
         if ($result) {
-            Cache::forget("user{$user->id}_projects");
+            $this->clearUserProjectsCache($user);
         }
+
         return $result;
     }
+
     public function deleteProject(Project $project)
     {
         $user = auth()->user();
-        $result = $this->projectRepository->delete($project);
-        if ($result) {
-            Cache::forget("user{$user->id}_projects");
+        $isAdmin = $user->active_role === 'admin';
+
+        [$deleted, $proposedFreelancers] = DB::transaction(function () use ($project, $isAdmin) {
+            // دریافت فریلنسرهایی که پیشنهادشان هنوز Pending است
+            $proposedFreelancers = $this->userRepository->getproposedFreelancers(
+                $project,
+                [Proposal::STATUS_PENDING]
+            );
+
+            // لغو پیشنهادهای در انتظار بررسی
+            $project->proposals()
+                ->where('status', Proposal::STATUS_PENDING)
+                ->update([
+                    'status' => Proposal::STATUS_CANCELLED,
+                ]);
+
+            // حذف پروژه
+            $deleted = $this->projectRepository->delete($project);
+
+            return [$deleted, $proposedFreelancers];
+        });
+
+        if (!$deleted) {
+            return false;
         }
-        if (auth()->user()->active_role === 'admin') {
-            $project->employer->notify(new RemoveProjectNotification('پروژه شما به دلیل نقص قوانین سایت توسط ادمین حذف شد'));
+
+        $this->clearUserProjectsCache($user);
+
+        // اطلاع‌رسانی به فریلنسرها
+        Notification::send(
+            $proposedFreelancers,
+            new ProjectRemovedNotification($project, $isAdmin)
+        );
+
+        // اگر حذف توسط ادمین بوده، به کارفرما هم اطلاع داده شود
+        if ($isAdmin) {
+            $project->employer->notify(
+                new RemoveProjectNotification(
+                    __('notifications.project_removed.employer_by_admin', [
+                        'title' => $project->title,
+                    ])
+                )
+            );
         }
+
         return true;
     }
 }

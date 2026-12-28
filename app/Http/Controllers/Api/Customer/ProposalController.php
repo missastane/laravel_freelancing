@@ -7,13 +7,15 @@ use App\Exceptions\Market\NotEnoughBalanceException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Freelancer\ProposalRequest;
 use App\Http\Requests\ProposalStatusRequest;
+use App\Http\Resources\Market\ProposalResource;
+use App\Http\Resources\Market\ShowProposalResource;
 use App\Http\Services\Favorite\FavoriteService;
 use App\Http\Services\Proposal\ProposalService;
 use App\Models\Market\Project;
 use App\Models\Market\Proposal;
 use App\Traits\ApiResponseTrait;
 use Exception;
-use Illuminate\Http\Request;
+use OpenApi\Attributes as OA;
 use Illuminate\Support\Facades\Gate;
 
 class ProposalController extends Controller
@@ -108,124 +110,174 @@ class ProposalController extends Controller
      */
     public function index(ProposalStatusRequest $request)
     {
-        return $this->proposalService->getProposals($request->query('status'));
+        $result = $this->proposalService->getProposals(
+            $request->validated()
+        );
+
+        $response = $this->success(
+            $result['proposals'],
+            resource: ProposalResource::class
+        );
+
+        $responseData = $response->getData(true);
+
+        $responseData['data'] = [
+            'proposals' => $responseData['data'],
+            'status_counts' => $result['status_counts'],
+        ];
+
+        return response()->json(
+            $responseData,
+            $response->getStatusCode(),
+            $response->headers->all()
+        );
     }
 
-    /**
-     * @OA\Get(
-     *     path="/api/proposal/{project}",
-     *     summary="Retrieve list of Proposals a project by employer",
-     *     description="Retrieve list of all Proposals a project by employer`",
-     *     tags={"Customer-Proposal"},
-     *     security={
-     *         {"bearerAuth": {}}
-     *     },
-     *     @OA\Parameter(
-     *         name="project",
-     *         in="path",
-     *         description="Filter by project",
-     *         required=true,
-     *         @OA\Schema(type="integer", example=1)
-     *     ),
-     *     @OA\Parameter(
-     *         name="status",
-     *         in="query",
-     *         description="Filter by proposal status. Possible values: pending, approved , rejected, withdrown",
-     *         required=false,
-     *         @OA\Schema(type="string", example="pending")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="A list of Proposals",
-     *        @OA\JsonContent(
-     *             @OA\Property(property="status", type="boolean", example=true),
-     *             @OA\Property(property="message", type="string", nullable=true, example=null),
-     *             @OA\Property(
-     *                 property="data",
-     *                 type="object",
-     *                 @OA\Property(property="current_page", type="integer", example=1),
-     *                 @OA\Property(property="data", type="array",
-     *                     @OA\Items(
-     *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="freelancer", type="object",
-     *                         @OA\Property(property="id", type="integer", example=1),
-     *                         @OA\Property(property="username", type="string", example="missastane"),
-     *                       ),
-     *                      @OA\Property(property="description", type="string", example="این پیشنهاد منه"),
-     *                      @OA\Property(property="total_amount", type="string", nullable=true, example=null),
-     *                      @OA\Property(property="due_date", type="string", format="date-time", description="تاریخ تحویل نهایی", example="2025-09-06T18:43:45.000000Z"),
-     *                      @OA\Property(property="status", type="string", description="وضعیت پیشنهاد", example="در حال بررسی"),
-     *                      @OA\Property(property="milestones", type="array",
-     *                         @OA\Items(ref="#/components/schemas/ProposalMilestone")
-     *                        )
-     *                     )
-     *                 ),
-     *                 @OA\Property(property="first_page_url", type="string", example="http://127.0.0.1:8000/api/admin/user/customer?page=1"),
-     *                 @OA\Property(property="from", type="integer", example=1),
-     *                 @OA\Property(property="next_page_url", type="string", nullable=true, example=null),
-     *                 @OA\Property(property="path", type="string", example="http://127.0.0.1:8000/api/admin/user/customer"),
-     *                 @OA\Property(property="per_page", type="integer", example=15),
-     *                 @OA\Property(property="prev_page_url", type="string", nullable=true, example=null),
-     *                 @OA\Property(property="to", type="integer", example=4)
-     *             ),
-     *             @OA\Property(property="total", type="integer", example=4),
-     *             @OA\Property(property="last_page", type="integer", example=1),
-     *             @OA\Property(
-     *                 property="links",
-     *                 type="object",
-     *                 @OA\Property(property="first", type="string", example="http://127.0.0.1:8000/api/admin/user/customer?page=1"),
-     *                 @OA\Property(property="last", type="string", example="http://127.0.0.1:8000/api/admin/user/customer?page=1"),
-     *                 @OA\Property(property="prev", type="string", nullable=true, example=null),
-     *                 @OA\Property(property="next", type="string", nullable=true, example=null)
-     *             ),
-     *             @OA\Property(
-     *                 property="meta",
-     *                 type="object",
-     *                 @OA\Property(property="current_page", type="integer", example=1),
-     *                 @OA\Property(property="from", type="integer", example=1),
-     *                 @OA\Property(property="last_page", type="integer", example=1),
-     *                 @OA\Property(
-     *                     property="links",
-     *                     type="array",
-     *                     @OA\Items(
-     *                         type="object",
-     *                         @OA\Property(property="url", type="string", nullable=true, example=null),
-     *                         @OA\Property(property="label", type="string", example="&laquo; Previous"),
-     *                         @OA\Property(property="active", type="boolean", example=false)
-     *                     )
-     *                 ),
-     *                 @OA\Property(property="path", type="string", example="http://127.0.0.1:8000/api/admin/user/customer"),
-     *                 @OA\Property(property="per_page", type="integer", example=15),
-     *                 @OA\Property(property="to", type="integer", example=4),
-     *                 @OA\Property(property="total", type="integer", example=4)
-     *             )
-     *         )
-     *     ),
-     *  @OA\Response(
-     *         response=401,
-     *         description="Unauthenticated",
-     *         @OA\JsonContent(
-     *             @OA\Property(property="status", type="bool", example="false"),
-     *             @OA\Property(property="message", type="string", example="جهت انجام عملیات ابتدا وارد حساب کاربری خود شوید")
-     *     )),
-     *  @OA\Response(
-     *         response=403,
-     *         description="You are not authorized to do this action.",
-     *         @OA\JsonContent(
-     *             type="object",
-     *             @OA\Property(property="status", type="boolean", example=false),
-     *             @OA\Property(property="message", type="string", example="شما مجاز به انجام این عملیات نیستید")
-     *         )
-     *     )
-     * )
-     */
+    #[OA\Get(
+        path: '/api/proposal/{project}',
+        summary: 'Retrieve Project Proposals',
+        description: 'Retrieve paginated proposals submitted by freelancers for a specific project. Only the authorized employer can access the proposals.',
+        operationId: 'getProjectProposals',
+        tags: ['Customer-Proposal'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(ref: '#/components/parameters/XLocale'),
+            new OA\Parameter(
+                name: 'project',
+                description: 'ID of the project whose proposals should be retrieved.',
+                in: 'path',
+                required: true,
+                schema: new OA\Schema(
+                    type: 'integer',
+                    format: 'int64',
+                    example: 1
+                )
+            ),
+            new OA\Parameter(
+                name: 'status',
+                description: 'Filter proposals by status.',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: ['pending', 'approved', 'rejected', 'withdrown'],
+                    example: 'pending'
+                )
+            ),
+            new OA\Parameter(
+                name: 'page',
+                description: 'Page number for pagination.',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', minimum: 1, example: 1)
+            ),
+            new OA\Parameter(
+                name: 'per_page',
+                description: 'Number of proposals per page. Maximum: 100.',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(type: 'integer', minimum: 1, maximum: 100, example: 5)
+            ),
+            new OA\Parameter(
+                name: 'sort_by',
+                description: 'Column used to sort proposals.',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: ['created_at', 'id', 'updated_at'],
+                    example: 'created_at'
+                )
+            ),
+            new OA\Parameter(
+                name: 'sort_dir',
+                description: 'Sorting direction.',
+                in: 'query',
+                required: false,
+                schema: new OA\Schema(
+                    type: 'string',
+                    enum: ['asc', 'desc'],
+                    example: 'desc'
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Project proposals retrieved successfully.',
+                content: new OA\JsonContent(allOf: [
+                    new OA\Schema(ref: '#/components/schemas/SuccessResponse'),
+                    new OA\Schema(properties: [
+                        new OA\Property(
+                            property: 'data',
+                            type: 'array',
+                            items: new OA\Items(
+                                ref: '#/components/schemas/ProposalSchema'
+                            )
+                        ),
+                    ]),
+                ])
+            ),
+            new OA\Response(
+                response: 401,
+                description: 'Unauthenticated.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'You are not authorized to retrieve proposals for this project.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'Project not found.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
+            new OA\Response(
+                response: 422,
+                description: 'Invalid query parameters.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ValidationErrorResponse'
+                )
+            ),
+        ]
+    )]
     public function getProjectProposals(Project $project, ProposalStatusRequest $request)
     {
         if (Gate::denies('getProjectProposals', $project)) {
-            return $this->error("شما مجاز به انجام این عملیات نیستید", 403);
+            return $this->error(__('errors.unauthorized'), 403);
         }
-        return $this->proposalService->getProjectProposals($project, $request->query('status'));
+
+        $result = $this->proposalService->getProjectProposals(
+            $project,
+            $request->validated()
+        );
+
+        $response = $this->success(
+            $result['proposals'],
+            resource: ProposalResource::class
+        );
+
+        $responseData = $response->getData(true);
+
+        $responseData['data'] = [
+            'proposals' => $responseData['data'],
+            'status_counts' => $result['status_counts'],
+        ];
+
+        return response()->json(
+            $responseData,
+            $response->getStatusCode(),
+            $response->headers->all()
+        );
     }
+
     /**
      * @OA\Post(
      *     path="/api/proposal/add-to-favorite/{proposal}",
@@ -362,90 +414,98 @@ class ProposalController extends Controller
             return $this->error($e->getMessage());
         }
     }
-    /**
-     * @OA\Get(
-     *     path="/api/proposal/show/{proposal}",
-     *     summary="Get details of a specific Proposal",
-     *     description="Returns the `Proposal` details",
-     *     tags={"Customer-Proposal","Customer-Proposal/Form"},
-     *     security={{"bearerAuth": {}}},
-     *     @OA\Parameter(
-     *         name="proposal",
-     *         in="path",
-     *         description="ID of the Proposal to fetch",
-     *         required=true,
-     *         @OA\Schema(type="integer", format="int64")
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="Successfully fetched Proposal details",
-     *           @OA\JsonContent(
-     *             @OA\Property(property="status", type="boolean", example="true"),
-     *             @OA\Property(property="message", type="string", example="null"),
-     *             @OA\Property(property="data", type="object",
-     *                @OA\Property(property="project", type="object",
-     *                   @OA\Property(property="id", type="integer", example=1),
-     *                   @OA\Property(property="title", type="string", example="برنامه نویسی لاراول"),
-     *                   @OA\Property(property="slug", type="string", example="برنامه-نویسی-لاراول"),
-     *                   @OA\Property(property="description", type="string", example= "در این پروژه ما می خواهیم که یک پلتفرم را با فریم ورک لاراول پیاده سازی و اجرا کنیم."),
-     *                   @OA\Property(property="duration_time", type="integer", example=15),
-     *                   @OA\Property(property="amount", type="decimal", example=7000000.000),
-     *                   @OA\Property(property="status", type="string", description="1 => pending, 2 => in progress , 3 => completed, 4 => canceled", example="تکمیل شده"),
-     *                   @OA\Property(property="created_at", type="string", format="date-time", description="creation datetime", example="2025-02-22T10:00:00Z"),
-     *                   @OA\Property(property="updated_at", type="string", format="date-time", description="update datetime", example="2025-02-22T10:00:00Z"),
-     *                   @OA\Property(property="employer", type="object",
-     *                      @OA\Property(property="username", type="string", example="ایمان"),
-     *                    )
-     *                 ),
-     *                 @OA\Property(property="proposal", type="object",
-     *                      @OA\Property(property="id", type="integer", example=1),
-     *                      @OA\Property(property="freelancer", type="object",
-     *                         @OA\Property(property="id", type="integer", example=1),
-     *                         @OA\Property(property="username", type="string", example="missastane"),
-     *                       ),
-     *                      @OA\Property(property="description", type="string", example="این پیشنهاد منه"),
-     *                      @OA\Property(property="total_amount", type="string", nullable=true, example=null),
-     *                      @OA\Property(property="due_date", type="string", format="date-time", description="تاریخ تحویل نهایی", example="2025-09-06T18:43:45.000000Z"),
-     *                      @OA\Property(property="status", type="string", description="وضعیت پیشنهاد", example="در حال بررسی"),
-     *                      @OA\Property(property="milestones", type="array",
-     *                         @OA\Items(ref="#/components/schemas/ProposalMilestone")
-     *                        )
-     *                 ),
-     *                 @OA\Property(property="conversation", type="object",
-     *                    @OA\Property(property="id", type="integer", example=1),
-     *                     @OA\Property(property="employer", type="object",
-     *                         @OA\Property(property="username", type="string", example="ایمان"),
-     *                      ),
-     *                     @OA\Property(property="freelancer", type="object",
-     *                         @OA\Property(property="username", type="string", example="ایمان"),
-     *                     ),
-     *                     @OA\Property(property="status", type="string", description="1 => pending, 2 => in progress , 3 => completed, 4 => canceled", example="تکمیل شده"),
-     *                  )
-     *             )
-     *         )
-     *   ),
-     *  @OA\Response(
-     *         response=401,
-     *         description="Unauthenticated",
-     *         @OA\JsonContent(
-     *             @OA\Property(property="status", type="bool", example="false"),
-     *             @OA\Property(property="message", type="string", example="جهت انجام عملیات ابتدا وارد حساب کاربری خود شوید")
-     *     )),
-     *  @OA\Response(
-     *         response=404,
-     *         description="route not found",
-     *         @OA\JsonContent(
-     *             @OA\Property(property="status", type="bool", example="false"),
-     *             @OA\Property(property="message", type="string", example="مسیر مورد نظر پیدا نشد")
-     *     ))
-     * )
-     */
+
+    #[OA\Get(
+        path: '/api/proposal/show/{proposal}',
+        summary: 'Get details of a specific Proposal',
+        description: 'Returns the Proposal details, related Project, and Conversation if available.',
+        operationId: 'showProposal',
+        tags: ['Customer-Proposal', 'Customer-Proposal/Form'],
+        security: [['bearerAuth' => []]],
+        parameters: [
+            new OA\Parameter(
+                ref: '#/components/parameters/XLocale'
+            ),
+            new OA\Parameter(
+                name: 'proposal',
+                in: 'path',
+                required: true,
+                description: 'ID of the Proposal to fetch.',
+                schema: new OA\Schema(
+                    type: 'integer',
+                    format: 'int64',
+                    example: 1
+                )
+            ),
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: 'Successfully fetched Proposal details.',
+                content: new OA\JsonContent(
+                    allOf: [
+                        new OA\Schema(
+                            ref: '#/components/schemas/SuccessResponse'
+                        ),
+                        new OA\Schema(
+                            properties: [
+                                new OA\Property(
+                                    property: 'data',
+                                    type: 'object',
+                                    properties: [
+                                        new OA\Property(
+                                            property: 'project',
+                                            ref: '#/components/schemas/ShortProjectSchema'
+                                        ),
+                                        new OA\Property(
+                                            property: 'proposal',
+                                            ref: '#/components/schemas/ProposalSchema'
+                                        ),
+                                        new OA\Property(
+                                            property: 'conversation',
+                                            ref: '#/components/schemas/ConversationSchema',
+                                            nullable: true
+                                        ),
+                                    ]
+                                )
+                            ]
+                        ),
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 401,
+                description: "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                content: new OA\JsonContent(
+                    ref: "#/components/schemas/ErrorResponse"
+                )
+            ),
+            new OA\Response(
+                response: 403,
+                description: 'You are not authorized to access this resource.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: 'Proposal not found.',
+                content: new OA\JsonContent(
+                    ref: '#/components/schemas/ErrorResponse'
+                )
+            ),
+        ]
+    )]
     public function show(Proposal $proposal)
     {
         if (Gate::denies('show', $proposal)) {
-            return $this->error('شما مجاز به انجام این عملیات نیستید', 403);
+            return $this->error(__('errors.unauthorized'), 403);
         }
-        return $this->success($this->proposalService->showProposal($proposal));
+
+        return $this->success(
+            $this->proposalService->showProposal($proposal),
+            resource: ShowProposalResource::class
+        );
     }
 
     /**
