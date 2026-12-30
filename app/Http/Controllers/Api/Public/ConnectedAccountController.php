@@ -8,13 +8,11 @@ use OpenApi\Attributes as OA;
 use App\Http\Controllers\Controller;
 use App\Http\Services\User\SocialAccountService;
 use App\Http\Resources\User\UserSocialAccountResource;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ConnectedAccountController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         private readonly SocialAccountService $socialAccountService,
         private readonly OAuthService $oauthService
