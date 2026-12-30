@@ -92,8 +92,12 @@ return [
   'project_removed_from_favorites' => 'پروژه با موفقیت از لیست علاقمندی ها حذف شد',
   'project_updated' => 'پروژه با موفقیت بروزرسانی شد',
   'file_deleted' => 'فایل با موفقیت حذف شد',
-  'project_deleted'=> 'پروژه با موفقیت حذف شد',
-  
+  'project_deleted' => 'پروژه با موفقیت حذف شد',
+  'user_education_created' => 'سابقه تحصیلات شما با موفقیت ثبت شد',
+  'user_education_updated' => 'سابقه تحصیلات شما با موفقیت بروزرسانی شد',
+  'user_education_deleted' => 'سابقه تحصیلات شما با موفقیت حذف شد',
+
+
 
 
 

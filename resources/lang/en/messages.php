@@ -93,7 +93,12 @@ return [
    'project_updated' => 'Project Updated successfully',
    'file_deleted' => 'File deleted successfully',
    'project_deleted'=> 'Project deleted successfully',
+   'user_education_created' => 'Your Education created successfully',
+   'user_education_updated' => 'Your education updated successfully',
+   'user_education_deleted' => 'Your education deleted successfully',
    
+
+
 
 
 

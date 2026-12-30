@@ -23,12 +23,12 @@ class UserEducationRepository extends BaseRepository implements UserEducationRep
     {
         parent::__construct($model);
     }
-    public function getUserEducations()
+    public function getUserEducations(array $data)
     {
         $user = auth()->user();
-        $userEducations = $this->model->where('user_id', $user->id)->with('province')
-            ->orderBy('created_at')->paginate(15);
-        return new BaseCollection($userEducations, UserEducationResource::class,null);
+        $userEducations = $this->model->where('user_id', $user->id)->with('province','province.country')
+            ->orderBy($data['sort_by'] ?? 'created_at', $data['sort_dir'] ?? 'desc')->paginate($data['per_page'] ?? 15);
+        return $userEducations;
     }
 
     public function showEducation(UserEducation $userEducation)

@@ -38,6 +38,7 @@ class ProvinceRepository extends BaseRepository implements ProvinceRepositoryInt
     {
         return $this->model->query()
             ->country($countryId)
+            ->with('country:id,name')
             ->select('id', 'name', 'country_id')
             ->orderBy('name')
             ->get();

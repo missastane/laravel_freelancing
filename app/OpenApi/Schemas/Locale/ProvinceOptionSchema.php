@@ -9,8 +9,9 @@ use OpenApi\Attributes as OA;
     type: 'object',
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: 1),
-        new OA\Property(property: 'name', type: 'string', example: 'تهران'),
+        new OA\Property(property: 'name', type: 'string', example: 'Tehran'),
         new OA\Property(property: 'country_id', type: 'integer', example: 1),
+        new OA\Property(property: 'country_name', type: 'string', example: "Iran"),
     ]
 )]
 class ProvinceOptionSchema

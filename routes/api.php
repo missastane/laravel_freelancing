@@ -485,11 +485,11 @@ Route::middleware(['auth:api'])->group(function () {
     });
     Route::prefix('user-education')->group(function () {
         Route::get('/', [UserEducationController::class, 'index']);
-        Route::get('/options', [UserEducationController::class, 'options']);
+        Route::get('/options', [UserEducationController::class, 'options'])->middleware('freelancer');
         Route::get('/show/{userEducation}', [UserEducationController::class, 'show']);
         Route::middleware('freelancer')->group(function () {
             Route::post('/store', [UserEducationController::class, 'store']);
-            Route::put('/update/{userEducation}', [UserEducationController::class, 'update']);
+            Route::patch('/update/{userEducation}', [UserEducationController::class, 'update']);
             Route::delete('/delete/{userEducation}', [UserEducationController::class, 'delete']);
         });
     });

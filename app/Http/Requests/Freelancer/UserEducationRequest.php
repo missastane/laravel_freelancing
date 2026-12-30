@@ -2,40 +2,70 @@
 
 namespace App\Http\Requests\Freelancer;
 
+use App\Rules\NameRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UserEducationRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
-       return [
-            'province_id' => 'required|exists:provinces,id',
-            'university_name' => 'required|string|min:2|max:255|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي ]+$/u',
-            'field_of_study' => 'required|string|min:2|max:255|regex:/^[ا-یa-zA-Z0-9\-۰-۹ء-ي ]+$/u',
-            'start_year' => 'required|numeric',
-            'end_year' => 'required|numeric',
+        $isUpdate = $this->isMethod('patch');
+
+        $required = $isUpdate
+            ? ['sometimes', 'required']
+            : 'required';
+
+        return [
+            'province_id' => [
+                $required,
+                'exists:provinces,id',
+            ],
+            'university_name' => [
+                $required,
+                'string',
+                'min:2',
+                'max:255',
+                new NameRule(),
+            ],
+            'field_of_study' => [
+                $required,
+                'string',
+                'min:2',
+                'max:255',
+                new NameRule(),
+            ],
+            'degree' => [
+                $required,
+                'string',
+                'min:2',
+                'max:100',
+                new NameRule(),
+            ],
+            'start_year' => [
+                $required,
+                'numeric',
+            ],
+            'end_year' => [
+                $isUpdate ? 'sometimes' : 'nullable',
+                'nullable',
+                'numeric',
+                'different:start_year',
+            ],
         ];
     }
 
-     public function attributes()
+    public function attributes(): array
     {
         return [
             'province_id' => 'استان',
             'university_name' => 'نام دانشگاه',
             'field_of_study' => 'رشته تحصیلی',
+            'degree' => 'مقطع تحصیلی',
             'start_year' => 'سال شروع',
             'end_year' => 'سال پایان',
         ];

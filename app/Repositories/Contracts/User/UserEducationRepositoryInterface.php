@@ -15,7 +15,7 @@ interface UserEducationRepositoryInterface extends
     UpdatableRepositoryInterface,
     DeletableRepositoryInterface
 {
-    public function getUserEducations();
+    public function getUserEducations(array $data);
     public function showEducation(UserEducation $userEducation);
 
 }

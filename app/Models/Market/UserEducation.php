@@ -24,13 +24,15 @@ class UserEducation extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $fillable = ['user_id', 'province_id', 'university_name', 'field_of_study', 'start_year', 'end_year'];
+    protected $fillable = ['user_id', 'province_id', 'university_name', 'field_of_study', 'degree', 'start_year', 'end_year'];
     protected $table = 'user_educations';
     protected function casts(): array
     {
         return [
             'start_year' => 'datetime',
             'end_year' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
     }
 

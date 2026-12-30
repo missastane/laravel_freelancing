@@ -12,13 +12,12 @@ class UserEducationService
     public function __construct(
         protected UserEducationRepositoryInterface $userEducationRepository,
         protected ProvinceRepositoryInterface $provinceRepository
-        )
-    {
+    ) {
     }
 
-    public function getUserEducations()
+    public function getUserEducations(array $data)
     {
-        return $this->userEducationRepository->getUserEducations();
+        return $this->userEducationRepository->getUserEducations($data);
     }
 
     public function options()
@@ -39,7 +38,8 @@ class UserEducationService
 
     public function updateEducation(UserEducation $userEducation, array $data)
     {
-        return $this->userEducationRepository->update($userEducation,$data);
+        $this->userEducationRepository->update($userEducation, $data);
+        return $userEducation->fresh('province');
     }
 
     public function deleteEducation(UserEducation $userEducation)
