@@ -9,13 +9,11 @@ use App\Http\Resources\User\UserResource;
 use App\Http\Services\User\CustomerService;
 use App\Models\User\User;
 use App\Repositories\Contracts\User\CustomerRepositoryInterface;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use Illuminate\Http\Request;
 
 class CustomerController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected CustomerService $customerService,
     ) {
