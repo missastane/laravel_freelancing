@@ -7,13 +7,11 @@ use App\Http\Requests\Admin\User\PermissionRequest;
 use App\Http\Requests\SearchRequest;
 use App\Http\Services\Permission\PermissionService;
 use App\Models\User\Permission;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 
 class PermissionController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(protected PermissionService $permissionService)
     {
     }
