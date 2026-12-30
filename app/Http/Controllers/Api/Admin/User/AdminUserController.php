@@ -11,14 +11,12 @@ use App\Http\Requests\SearchRequest;
 use App\Http\Resources\User\AdminUserResource;
 use App\Http\Services\User\AdminUserService;
 use App\Models\User\User;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 class AdminUserController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected AdminUserService $adminUserService
     ) {
