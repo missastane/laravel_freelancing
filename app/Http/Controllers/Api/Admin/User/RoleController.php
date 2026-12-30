@@ -7,14 +7,12 @@ use App\Http\Requests\Admin\User\RoleRequest;
 use App\Http\Requests\SearchRequest;
 use App\Http\Services\Role\RoleService;
 use App\Models\User\Role;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 class RoleController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(protected RoleService $roleService)
     {
     }
