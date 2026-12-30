@@ -12,7 +12,6 @@ use App\Http\Requests\Profile\ChangerUsernameRequest;
 use App\Http\Requests\Profile\UpdateProfileRequest;
 use App\Http\Resources\User\AdminUserResource;
 use App\Http\Services\Profile\ProfileService;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
@@ -20,7 +19,6 @@ use OpenApi\Attributes as OA;
 
 class ProfileController extends Controller
 {
-   use ApiResponseTrait;
 
    public function __construct(protected ProfileService $profileService)
    {
