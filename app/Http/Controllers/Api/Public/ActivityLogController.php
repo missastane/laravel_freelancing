@@ -6,13 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\ActivityLogRequest;
 use App\Http\Services\User\ActivityLogService;
 use App\Http\Resources\User\ActivityLogResource;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use OpenApi\Attributes as OA;
 
 class ActivityLogController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         private ActivityLogService $activityLogService
     ) {
