@@ -6,13 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\UpdateUserPrivacySettingRequest;
 use App\Http\Resources\User\UserPrivacySettingResource;
 use App\Http\Services\User\UserPrivacySettingService;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class UserPrivacySettingController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected UserPrivacySettingService $privacySettingService
     ) {
