@@ -8,13 +8,11 @@ use App\Http\Requests\Admin\Locale\ProvinceRequest;
 use App\Http\Resources\Locale\ProvinceResource;
 use App\Http\Services\Province\ProvinceService;
 use App\Models\Locale\Province;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 
 class ProvinceController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(protected ProvinceService $provinceService)
     {
     }
