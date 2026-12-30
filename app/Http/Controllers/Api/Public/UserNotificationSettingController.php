@@ -6,14 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\UpdateUserNotificationSettingRequest;
 use App\Http\Resources\User\UserNotificationSettingResource;
 use App\Http\Services\User\UserNotificationSettingService;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class UserNotificationSettingController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected UserNotificationSettingService $notificationSettingService
     ) {
