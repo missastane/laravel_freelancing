@@ -3,13 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Services\Profile\ProfileService;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class LocaleController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected ProfileService $profileService
     ) {
