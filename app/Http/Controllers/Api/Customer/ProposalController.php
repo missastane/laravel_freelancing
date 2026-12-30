@@ -13,14 +13,12 @@ use App\Http\Services\Favorite\FavoriteService;
 use App\Http\Services\Proposal\ProposalService;
 use App\Models\Market\Project;
 use App\Models\Market\Proposal;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 use Illuminate\Support\Facades\Gate;
 
 class ProposalController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected ProposalService $proposalService,
         protected FavoriteService $favoriteService
