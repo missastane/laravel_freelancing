@@ -8,14 +8,11 @@ use App\Http\Requests\SearchRequest;
 use App\Http\Resources\User\WorkExperienceResource;
 use App\Http\Services\User\WorkExperienceService;
 use App\Models\Market\WorkExperience;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 
 class UserExperienceController extends Controller
 {
-    use ApiResponseTrait;
-
     public function __construct(protected WorkExperienceService $workExperienceService)
     {
     }
