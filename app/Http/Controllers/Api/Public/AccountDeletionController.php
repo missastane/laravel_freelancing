@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Api\Public;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Profile\StoreAccountDeletionRequest;
 use App\Http\Services\User\AccountDeletionService;
-use App\Traits\ApiResponseTrait;
 use OpenApi\Attributes as OA;
 
 class AccountDeletionController extends Controller
 {
-    use ApiResponseTrait;
-
     public function __construct(
         protected AccountDeletionService $accountDeletionService
     ) {
