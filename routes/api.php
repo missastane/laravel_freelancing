@@ -498,7 +498,7 @@ Route::middleware(['auth:api'])->group(function () {
         Route::get('/show/{workExperience}', [UserExperienceController::class, 'show']);
         Route::middleware('freelancer')->group(function () {
             Route::post('/store', [UserExperienceController::class, 'store']);
-            Route::put('/update/{workExperience}', [UserExperienceController::class, 'update']);
+            Route::patch('/update/{workExperience}', [UserExperienceController::class, 'update']);
             Route::delete('/delete/{workExperience}', [UserExperienceController::class, 'delete']);
         });
     });

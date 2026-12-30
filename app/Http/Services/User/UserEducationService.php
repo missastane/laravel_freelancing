@@ -39,7 +39,7 @@ class UserEducationService
     public function updateEducation(UserEducation $userEducation, array $data)
     {
         $this->userEducationRepository->update($userEducation, $data);
-        return $userEducation->fresh('province');
+        return $userEducation->fresh('province','province.country');
     }
 
     public function deleteEducation(UserEducation $userEducation)

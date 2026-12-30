@@ -7,11 +7,13 @@ use App\Repositories\Contracts\User\WorkExperienceRepositoryInterface;
 
 class WorkExperienceService
 {
-    public function __construct(protected WorkExperienceRepositoryInterface $workExperienceRepository){}
-
-    public function getUserExperiences()
+    public function __construct(protected WorkExperienceRepositoryInterface $workExperienceRepository)
     {
-        return $this->workExperienceRepository->getUserExperiences();
+    }
+
+    public function getUserExperiences(array $data)
+    {
+        return $this->workExperienceRepository->getUserExperiences($data);
     }
 
     public function storeExperience(array $data)
@@ -27,7 +29,8 @@ class WorkExperienceService
 
     public function updateExperience(WorkExperience $workExperience, array $data)
     {
-        return $this->workExperienceRepository->update($workExperience,$data);
+        $this->workExperienceRepository->update($workExperience, $data);
+        return $workExperience->fresh('province','province.country');
     }
 
     public function deleteExperience(WorkExperience $workExperience)

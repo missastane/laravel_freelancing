@@ -96,7 +96,10 @@ return [
    'user_education_created' => 'Your Education created successfully',
    'user_education_updated' => 'Your education updated successfully',
    'user_education_deleted' => 'Your education deleted successfully',
-   
+   'work_experience_created' => 'Your work experience created successfully',
+   'work_experience_updated' => 'Your work experience updated successfully',
+   'work_experience_deleted' => 'Your work experience deleted successfully',
+
 
 
 

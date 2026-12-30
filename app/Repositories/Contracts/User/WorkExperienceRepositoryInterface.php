@@ -16,6 +16,6 @@ interface WorkExperienceRepositoryInterface extends
     DeletableRepositoryInterface,
     UpdatableRepositoryInterface
 {
-    public function getUserExperiences();
+    public function getUserExperiences(array $data);
      public function showExperience(WorkExperience $workExperience);
 }

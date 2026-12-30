@@ -6,21 +6,8 @@ use App\Models\Locale\Province;
 use App\Models\User\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/**
- * @OA\Schema(
- *     schema="UserExperience",
- *     type="object",
- *     @OA\Property(property="id", type="integer", example=1),
- *     @OA\Property(property="province", type="string", example="تهران"),
- *     @OA\Property(property="company_name", type="string", example="دانشگاه تهران"),
- *     @OA\Property(property="position", type="string", example="مهندس کامپیوتر"),
- *     @OA\Property(property="start_year", type="string", format="datetime",description="start datetime", example="2025-02-22T14:30:00Z"),
- *     @OA\Property(property="end_year", type="string", format="datetime",description="end datetime", example="2025-02-22T14:30:00Z"),
- * )
- */
 class WorkExperience extends Model
 {
     use HasFactory, SoftDeletes;
@@ -32,6 +19,8 @@ class WorkExperience extends Model
         return [
             'start_year' => 'datetime',
             'end_year' => 'datetime',
+            'created_at' => 'datetime',
+            'updated_at' => 'datetime',
         ];
     }
 

@@ -10516,6 +10516,501 @@
                 ]
             }
         },
+        "/api/user-experience": {
+            "get": {
+                "tags": [
+                    "Customer-Experience"
+                ],
+                "summary": "Get Freelancer Work Experiences",
+                "description": "Retrieve a paginated list of work experiences belonging to the authenticated freelancer.",
+                "operationId": "1ab5a1b51939ede09e477b887dfee29b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Page number",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Number of records per page",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 15,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sort_by",
+                        "in": "query",
+                        "description": "Column used to sort work experiences",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "created_at",
+                            "enum": [
+                                "id",
+                                "created_at",
+                                "updated_at"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "sort_dir",
+                        "in": "query",
+                        "description": "Sorting direction",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "example": "desc",
+                            "enum": [
+                                "asc",
+                                "desc"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Freelancer work experiences retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "data": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/UserExperienceSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-experience/store": {
+            "post": {
+                "tags": [
+                    "Customer-Experience"
+                ],
+                "summary": "Create Freelancer Work Experience",
+                "description": "Create a new work experience record for the authenticated freelancer.",
+                "operationId": "6e39d13d753ac80628a0286bf5ec351b",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreUserExperienceRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Freelancer work experience created successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserExperienceSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-experience/show/{workExperience}": {
+            "get": {
+                "tags": [
+                    "Customer-Experience",
+                    "Customer-Experience/Form"
+                ],
+                "summary": "Get Freelancer Work Experience Details",
+                "description": "Retrieve details of a specific work experience record.",
+                "operationId": "c2411f0f3ea67a1882fc3079a5868f71",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "workExperience",
+                        "in": "path",
+                        "description": "ID of the work experience record.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Work experience retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserExperienceSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Work experience not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-experience/update/{workExperience}": {
+            "patch": {
+                "tags": [
+                    "Customer-Experience"
+                ],
+                "summary": "Update Freelancer Work Experience",
+                "description": "Partially update an existing work experience record. Only the fields that need to be updated should be provided. Provided fields cannot be null or empty.",
+                "operationId": "49dea45fba81e366b6231cc86e68cccd",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "workExperience",
+                        "in": "path",
+                        "description": "ID of the work experience record.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserExperienceRequestSchema"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Freelancer work experience updated successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "$ref": "#/components/schemas/UserExperienceSchema"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Work experience not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-experience/delete/{workExperience}": {
+            "delete": {
+                "tags": [
+                    "Customer-Experience"
+                ],
+                "summary": "Delete Freelancer Work Experience",
+                "description": "Delete an existing work experience record.",
+                "operationId": "4c105db394d23378da822eef3fe4c13d",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "workExperience",
+                        "in": "path",
+                        "description": "ID of the work experience record to delete.",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Freelancer work experience deleted successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "object",
+                                                    "example": null,
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Unauthorized action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Work experience not found.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/profile/account-deletion-requests": {
             "post": {
                 "tags": [
@@ -13621,6 +14116,78 @@
                 },
                 "type": "object"
             },
+            "StoreUserExperienceRequestSchema": {
+                "required": [
+                    "province_id",
+                    "company_name",
+                    "position",
+                    "start_year"
+                ],
+                "properties": {
+                    "province_id": {
+                        "description": "An existing province ID.",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "example": "شرکت فناوری اطلاعات",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "position": {
+                        "type": "string",
+                        "example": "برنامه‌نویس بک‌اند",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "start_year": {
+                        "description": "Start date as a Unix timestamp in seconds.",
+                        "type": "integer",
+                        "example": 1754377390
+                    },
+                    "end_year": {
+                        "description": "End date as a Unix timestamp in seconds.",
+                        "type": "integer",
+                        "example": 1754377390,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateUserExperienceRequestSchema": {
+                "properties": {
+                    "province_id": {
+                        "description": "An existing province ID.",
+                        "type": "integer",
+                        "example": 2
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "example": "شرکت فناوری اطلاعات",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "position": {
+                        "type": "string",
+                        "example": "برنامه‌نویس بک‌اند",
+                        "maxLength": 255,
+                        "minLength": 2
+                    },
+                    "start_year": {
+                        "description": "Start date as a Unix timestamp in seconds.",
+                        "type": "integer",
+                        "example": 1754377390
+                    },
+                    "end_year": {
+                        "description": "End date as a Unix timestamp in seconds.",
+                        "type": "integer",
+                        "example": 1754377390,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
             "ErrorResponse": {
                 "required": [
                     "status",
@@ -15416,6 +15983,74 @@
                         "type": "string",
                         "format": "date-time",
                         "example": "2022-06-21T00:00:00.000000Z",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-29T08:30:00.000000Z"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-12-29T08:30:00.000000Z"
+                    }
+                },
+                "type": "object"
+            },
+            "UserExperienceSchema": {
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "province": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 10,
+                                "nullable": true
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Tehran",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "country": {
+                        "properties": {
+                            "id": {
+                                "type": "integer",
+                                "example": 1,
+                                "nullable": true
+                            },
+                            "name": {
+                                "type": "string",
+                                "example": "Iran",
+                                "nullable": true
+                            }
+                        },
+                        "type": "object"
+                    },
+                    "company_name": {
+                        "type": "string",
+                        "example": "Example Company"
+                    },
+                    "position": {
+                        "type": "string",
+                        "example": "Backend Developer"
+                    },
+                    "start_year": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2022-03-21T00:00:00.000000Z"
+                    },
+                    "end_year": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-03-20T00:00:00.000000Z",
                         "nullable": true
                     },
                     "created_at": {

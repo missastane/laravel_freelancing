@@ -96,6 +96,9 @@ return [
   'user_education_created' => 'سابقه تحصیلات شما با موفقیت ثبت شد',
   'user_education_updated' => 'سابقه تحصیلات شما با موفقیت بروزرسانی شد',
   'user_education_deleted' => 'سابقه تحصیلات شما با موفقیت حذف شد',
+  'work_experience_created' => 'سابقه کاری شما با موفقیت ثبت شد',
+  'work_experience_updated' => 'سابقه کاری شما با موفقیت بروزرسانی شد',
+  'work_experience_deleted' => 'سابقه کاری شما با موفقیت حذف شد',
 
 
 
