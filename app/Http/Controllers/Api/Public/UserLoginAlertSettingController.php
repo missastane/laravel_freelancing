@@ -6,14 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Public\UpdateUserLoginAlertSettingRequest;
 use App\Http\Resources\User\UserLoginAlertSettingResource;
 use App\Http\Services\User\UserLoginAlertSettingService;
-use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
 use OpenApi\Attributes as OA;
 
 class UserLoginAlertSettingController extends Controller
 {
-    use ApiResponseTrait;
-
     public function __construct(
         private UserLoginAlertSettingService $userSettingService
     ) {
