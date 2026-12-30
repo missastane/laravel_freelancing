@@ -6,20 +6,17 @@ use App\Exceptions\FavoriteNotExistException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Market\ProjectFilterRequest;
 use App\Http\Requests\Employer\ProjectRequest;
-use App\Http\Requests\Market\ProjectCheckStatusRequest;
 use App\Http\Resources\Market\ProjectDetailsResource;
 use App\Http\Resources\Market\ProjectResource;
 use App\Http\Services\Project\ProjectService;
 use App\Models\Market\File;
 use App\Models\Market\Project;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use Illuminate\Support\Facades\Gate;
 use OpenApi\Attributes as OA;
 
 class ProjectController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected ProjectService $projectService,
     ) {
