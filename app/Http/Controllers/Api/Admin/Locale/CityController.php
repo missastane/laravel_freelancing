@@ -9,14 +9,12 @@ use App\Http\Resources\Locale\CityResource;
 use App\Http\Services\City\CityService;
 use App\Models\Locale\City;
 use App\Models\Locale\Province;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 
 
 class CityController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(protected CityService $cityService)
     {
     }
