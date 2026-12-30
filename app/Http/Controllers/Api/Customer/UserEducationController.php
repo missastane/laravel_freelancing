@@ -9,13 +9,11 @@ use App\Http\Resources\Locale\ProvinceOptionResource;
 use App\Http\Resources\User\UserEducationResource;
 use App\Http\Services\User\UserEducationService;
 use App\Models\Market\UserEducation;
-use App\Traits\ApiResponseTrait;
 use Exception;
 use OpenApi\Attributes as OA;
 
 class UserEducationController extends Controller
 {
-    use ApiResponseTrait;
     public function __construct(
         protected UserEducationService $userEducationService
     ) {
