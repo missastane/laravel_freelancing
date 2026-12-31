@@ -8446,6 +8446,262 @@
                 ]
             }
         },
+        "/api/profile/locations": {
+            "get": {
+                "tags": [
+                    "Customer-Profile",
+                    "Options"
+                ],
+                "summary": "Get location options",
+                "description": "Returns available countries, provinces, and cities for the authenticated user's profile location form. Only active countries are returned. Provinces can optionally be filtered by country_id, and cities can optionally be filtered by province_id. Both filters work independently. If both parameters are provided, province_id must belong to the specified country_id.",
+                "operationId": "5f4cc06f2ad7ebdc23a7b6a51d2012ee",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    },
+                    {
+                        "name": "country_id",
+                        "in": "query",
+                        "description": "Optional country ID used to filter provinces. If omitted, all provinces are returned. When provided, only provinces belonging to the specified country are returned.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    },
+                    {
+                        "name": "province_id",
+                        "in": "query",
+                        "description": "Optional province ID used to filter cities. If omitted, all cities are returned. When provided, only cities belonging to the specified province are returned. If country_id is also provided, the specified province must belong to that country.",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Location options retrieved successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "countries": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/CountryOptionSchema"
+                                                            }
+                                                        },
+                                                        "provinces": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/ProvinceOptionSchema"
+                                                            }
+                                                        },
+                                                        "cities": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/CityOptionSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. Returned when country_id or province_id is invalid, or when province_id does not belong to the specified country_id.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Internal server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/options/skills": {
+            "get": {
+                "tags": [
+                    "Customer-Skill",
+                    "Customer-Skill/Form",
+                    "Customer/Form",
+                    "Options"
+                ],
+                "summary": "Get Customer Form Options",
+                "description": "Retrieve available skills information for customers forms.",
+                "operationId": "1bb89c036cff24624c41d73cfbe1064f",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Skill options retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/SkillSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated - Invalid or expired access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to perform this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/options/provinces": {
+            "get": {
+                "tags": [
+                    "Customer-Education",
+                    "Customer-Education/Form",
+                    "Customer-Experience",
+                    "Customer-Experience/Form",
+                    "Options"
+                ],
+                "summary": "Get Education Form Options",
+                "description": "Retrieve available provinces with their associated country information for customer forms.",
+                "operationId": "fe3adc4ffd55d9a301796c88a7c504ff",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Province options retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ProvinceOptionSchema"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated - Invalid or expired access token.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "You are not authorized to perform this action.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/api/project": {
             "get": {
                 "tags": [
@@ -9988,76 +10244,6 @@
                 ]
             }
         },
-        "/api/user-education/options": {
-            "get": {
-                "tags": [
-                    "Customer-Education",
-                    "Customer-Education/Form",
-                    "Customer-Experience",
-                    "Customer-Experience/Form"
-                ],
-                "summary": "Get Education Form Options",
-                "description": "Retrieve available provinces with their associated country information for freelancer education forms.",
-                "operationId": "cbb8791d41c85db44755345320a91588",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/XLocale"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Province options retrieved successfully.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/SuccessResponse"
-                                        },
-                                        {
-                                            "properties": {
-                                                "data": {
-                                                    "type": "array",
-                                                    "items": {
-                                                        "$ref": "#/components/schemas/ProvinceOptionSchema"
-                                                    }
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated - Invalid or expired access token.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "You are not authorized to perform this action.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/api/user-education/store": {
             "post": {
                 "tags": [
@@ -10999,6 +11185,178 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-skill": {
+            "get": {
+                "tags": [
+                    "Customer-Skill"
+                ],
+                "summary": "Get Freelancer Skills",
+                "description": "Retrieve all skills associated with the authenticated freelancer.",
+                "operationId": "6c088e74392439fe9a957c0cb5f4bae7",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Freelancer skills retrieved successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "data": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/SkillSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/api/user-skill/sync": {
+            "post": {
+                "tags": [
+                    "Customer-Skill"
+                ],
+                "summary": "Sync Freelancer Skills",
+                "description": "Synchronize the skills associated with the authenticated freelancer. Existing skills not included in the submitted list will be detached.",
+                "operationId": "92604f80f1c3f1fd08aa49119190adc6",
+                "parameters": [
+                    {
+                        "$ref": "#/components/parameters/XLocale"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "skills"
+                                ],
+                                "properties": {
+                                    "skills": {
+                                        "description": "List of skill IDs to associate with the freelancer. An empty array removes all existing skills.",
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer",
+                                            "example": 1
+                                        },
+                                        "example": [
+                                            1,
+                                            2,
+                                            3
+                                        ]
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Freelancer skills synchronized successfully.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "allOf": [
+                                        {
+                                            "$ref": "#/components/schemas/SuccessResponse"
+                                        },
+                                        {
+                                            "properties": {
+                                                "data": {
+                                                    "properties": {
+                                                        "data": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "$ref": "#/components/schemas/SkillSchema"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "The authenticated user does not have the freelancer role.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error. The skills field must be an array of valid, distinct skill IDs.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ValidationErrorResponse"
                                 }
                             }
                         }
@@ -12491,120 +12849,6 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/profile/location-options": {
-            "get": {
-                "tags": [
-                    "Customer-Profile"
-                ],
-                "summary": "Get location options",
-                "description": "Returns available countries, provinces, and cities for the authenticated user's profile location form. Only active countries are returned. Provinces can optionally be filtered by country_id, and cities can optionally be filtered by province_id. Both filters work independently. If both parameters are provided, province_id must belong to the specified country_id.",
-                "operationId": "2257b813822fa19ec7b85d177d58e3d9",
-                "parameters": [
-                    {
-                        "$ref": "#/components/parameters/XLocale"
-                    },
-                    {
-                        "name": "country_id",
-                        "in": "query",
-                        "description": "Optional country ID used to filter provinces. If omitted, all provinces are returned. When provided, only provinces belonging to the specified country are returned.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    },
-                    {
-                        "name": "province_id",
-                        "in": "query",
-                        "description": "Optional province ID used to filter cities. If omitted, all cities are returned. When provided, only cities belonging to the specified province are returned. If country_id is also provided, the specified province must belong to that country.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "example": 5
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Location options retrieved successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "allOf": [
-                                        {
-                                            "$ref": "#/components/schemas/SuccessResponse"
-                                        },
-                                        {
-                                            "properties": {
-                                                "data": {
-                                                    "properties": {
-                                                        "countries": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/CountryOptionSchema"
-                                                            }
-                                                        },
-                                                        "provinces": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/ProvinceOptionSchema"
-                                                            }
-                                                        },
-                                                        "cities": {
-                                                            "type": "array",
-                                                            "items": {
-                                                                "$ref": "#/components/schemas/CityOptionSchema"
-                                                            }
-                                                        }
-                                                    },
-                                                    "type": "object"
-                                                }
-                                            },
-                                            "type": "object"
-                                        }
-                                    ]
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Invalid, expired, revoked, reused, or missing refresh token. Also returned when both refresh token sources are provided.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error. Returned when country_id or province_id is invalid, or when province_id does not belong to the specified country_id.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ValidationErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "500": {
-                        "description": "Internal server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
                                 }
                             }
                         }
@@ -16394,20 +16638,24 @@
             "description": "Trusted Devices"
         },
         {
-            "name": "Customer-Project",
-            "description": "Customer-Project"
+            "name": "Customer-Profile",
+            "description": "Customer-Profile"
         },
         {
-            "name": "Customer-Project/Form",
-            "description": "Customer-Project/Form"
+            "name": "Options",
+            "description": "Options"
         },
         {
-            "name": "Customer-Proposal",
-            "description": "Customer-Proposal"
+            "name": "Customer-Skill",
+            "description": "Customer-Skill"
         },
         {
-            "name": "Customer-Proposal/Form",
-            "description": "Customer-Proposal/Form"
+            "name": "Customer-Skill/Form",
+            "description": "Customer-Skill/Form"
+        },
+        {
+            "name": "Customer/Form",
+            "description": "Customer/Form"
         },
         {
             "name": "Customer-Education",
@@ -16426,8 +16674,20 @@
             "description": "Customer-Experience/Form"
         },
         {
-            "name": "Customer-Profile",
-            "description": "Customer-Profile"
+            "name": "Customer-Project",
+            "description": "Customer-Project"
+        },
+        {
+            "name": "Customer-Project/Form",
+            "description": "Customer-Project/Form"
+        },
+        {
+            "name": "Customer-Proposal",
+            "description": "Customer-Proposal"
+        },
+        {
+            "name": "Customer-Proposal/Form",
+            "description": "Customer-Proposal/Form"
         },
         {
             "name": "Account Deletion",

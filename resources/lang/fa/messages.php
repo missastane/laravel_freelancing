@@ -99,6 +99,8 @@ return [
   'work_experience_created' => 'سابقه کاری شما با موفقیت ثبت شد',
   'work_experience_updated' => 'سابقه کاری شما با موفقیت بروزرسانی شد',
   'work_experience_deleted' => 'سابقه کاری شما با موفقیت حذف شد',
+  'user_skill_synced' => 'مهارت های شما با موفقیت بروزرسانی شد',
+  
 
 
 

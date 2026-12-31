@@ -2,11 +2,8 @@
 
 namespace App\Http\Services\Skill;
 
-use App\Http\Resources\Market\SkillResource;
-use App\Http\Resources\ResourceCollections\BaseCollection;
 use App\Models\Market\Skill;
 use App\Repositories\Contracts\Market\SkillRepositoryInterface;
-use Illuminate\Contracts\Pagination\Paginator;
 
 class SkillService
 {

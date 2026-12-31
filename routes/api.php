@@ -19,6 +19,7 @@ use App\Http\Controllers\API\Admin\Content\TagController;
 use App\Http\Controllers\API\Admin\Locale\CityController;
 use App\Http\Controllers\Api\Admin\Market\OrderController;
 use App\Http\Controllers\Api\Customer\FinalFileController;
+use App\Http\Controllers\Api\Customer\OptionsController;
 use App\Http\Controllers\Api\Customer\OrderController as CustomerOrderController;
 use App\Http\Controllers\API\Admin\Market\ProjectCategoryController;
 use App\Http\Controllers\API\Admin\Market\ProjectController;
@@ -35,6 +36,7 @@ use App\Http\Controllers\Api\Customer\OrderCommentController;
 use App\Http\Controllers\Api\Customer\PaymentController as CustomerPaymentController;
 use App\Http\Controllers\Api\Customer\PostCommentController;
 use App\Http\Controllers\Api\Customer\UserRatingController;
+use App\Http\Controllers\Api\Customer\UserSkillController;
 use App\Http\Controllers\Api\Customer\WalletTransactionController as CustomerWalletTransactionController;
 use App\Http\Controllers\API\Customer\ProjectController as CustomerProjectController;
 use App\Http\Controllers\API\Admin\Market\ProposalController;
@@ -411,7 +413,6 @@ Route::middleware(['auth:api'])->group(function () {
 
         Route::get('/', [ProfileController::class, 'index']);
         Route::patch('/update', [ProfileController::class, 'updateBasicInfo']);
-        Route::get('/location-options', [ProfileController::class, 'getLocationOptions']);
         Route::patch('/location', [ProfileController::class, 'changeLocation']);
         Route::patch('/change-locale', [LocaleController::class, 'update'])
             ->name('profile.locale.update');
@@ -443,7 +444,8 @@ Route::middleware(['auth:api'])->group(function () {
             Route::patch('/toggle-full-time/{project}', [CustomerProjectController::class, 'toggleFulltime']);
             Route::patch('/update/{project}', [CustomerProjectController::class, 'update']);
             Route::delete('/delete/{project}', [CustomerProjectController::class, 'delete']);
-            Route::delete('/{project}/files/{file}',
+            Route::delete(
+                '/{project}/files/{file}',
                 [CustomerProjectController::class, 'deleteFile']
             )->scopeBindings();
         });
@@ -485,7 +487,6 @@ Route::middleware(['auth:api'])->group(function () {
     });
     Route::prefix('user-education')->group(function () {
         Route::get('/', [UserEducationController::class, 'index']);
-        Route::get('/options', [UserEducationController::class, 'options'])->middleware('freelancer');
         Route::get('/show/{userEducation}', [UserEducationController::class, 'show']);
         Route::middleware('freelancer')->group(function () {
             Route::post('/store', [UserEducationController::class, 'store']);
@@ -500,6 +501,12 @@ Route::middleware(['auth:api'])->group(function () {
             Route::post('/store', [UserExperienceController::class, 'store']);
             Route::patch('/update/{workExperience}', [UserExperienceController::class, 'update']);
             Route::delete('/delete/{workExperience}', [UserExperienceController::class, 'delete']);
+        });
+    });
+    Route::prefix('user-skill')->group(function () {
+        Route::get('/', [UserSkillController::class, 'index']);
+        Route::middleware('freelancer')->group(function () {
+            Route::post('/sync', [UserSkillController::class, 'sync']);
         });
     });
     Route::prefix('user-portfolio')->group(function () {
@@ -528,6 +535,11 @@ Route::middleware(['auth:api'])->group(function () {
         Route::post('/add-request', [CustomerWithdrawalRequestController::class, 'addRequest'])->middleware('account.deletion');
     });
 
+    Route::prefix('options')->group(function () {
+        Route::get('/skills',[OptionsController::class,'skillOptions']);
+        Route::get('/provinces',[OptionsController::class,'provincesOptions']);
+        Route::get('/locations', [OptionsController::class, 'getLocationOptions']);
+    });
 });
 
 Route::

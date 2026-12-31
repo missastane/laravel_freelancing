@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Freelancer\UserEducationRequest;
 use App\Http\Requests\SearchRequest;
-use App\Http\Resources\Locale\ProvinceOptionResource;
 use App\Http\Resources\User\UserEducationResource;
 use App\Http\Services\User\UserEducationService;
 use App\Models\Market\UserEducation;
@@ -103,62 +102,6 @@ class UserEducationController extends Controller
     {
         $educations = $this->userEducationService->getUserEducations($request->validated());
         return $this->success($educations, resource: UserEducationResource::class);
-    }
-
-    #[OA\Get(
-        path: "/api/user-education/options",
-        summary: "Get Education Form Options",
-        description: "Retrieve available provinces with their associated country information for freelancer education forms.",
-        tags: [
-            "Customer-Education",
-            "Customer-Education/Form",
-            "Customer-Experience",
-            "Customer-Experience/Form"
-        ],
-        security: [["bearerAuth" => []]],
-        parameters: [
-            new OA\Parameter(ref: "#/components/parameters/XLocale"),
-        ],
-        responses: [
-            new OA\Response(
-                response: 200,
-                description: "Province options retrieved successfully.",
-                content: new OA\JsonContent(
-                    allOf: [
-                        new OA\Schema(ref: "#/components/schemas/SuccessResponse"),
-                        new OA\Schema(
-                            properties: [
-                                new OA\Property(
-                                    property: "data",
-                                    type: "array",
-                                    items: new OA\Items(
-                                        ref: "#/components/schemas/ProvinceOptionSchema"
-                                    )
-                                ),
-                            ]
-                        ),
-                    ]
-                )
-            ),
-            new OA\Response(
-                response: 401,
-                description: "Unauthenticated - Invalid or expired access token.",
-                content: new OA\JsonContent(
-                    ref: "#/components/schemas/ErrorResponse"
-                )
-            ),
-            new OA\Response(
-                response: 403,
-                description: "You are not authorized to perform this action.",
-                content: new OA\JsonContent(
-                    ref: "#/components/schemas/ErrorResponse"
-                )
-            ),
-        ]
-    )]
-    public function options()
-    {
-        return $this->success($this->userEducationService->options(), resource: ProvinceOptionResource::class);
     }
 
     #[OA\Post(

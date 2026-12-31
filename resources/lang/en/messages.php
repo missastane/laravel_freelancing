@@ -99,6 +99,7 @@ return [
    'work_experience_created' => 'Your work experience created successfully',
    'work_experience_updated' => 'Your work experience updated successfully',
    'work_experience_deleted' => 'Your work experience deleted successfully',
+   'user_skill_synced' => 'Your skills synchronized successfully',
 
 
 
